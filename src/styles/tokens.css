@@ -10,6 +10,9 @@
   --lime: #b9e35a;
   --magenta: #8e1450;
   --pink: #e9a0c9;
+  /* used on exactly one thing per screen: the main call to action */
+  --accent: #275ee6;
+  --accent-deep: #1b47b8;
 
   --serif: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
   --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
