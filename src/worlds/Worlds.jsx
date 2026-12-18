@@ -45,7 +45,7 @@ export default function Worlds() {
       <article key={p.slug} className={`world world--${p.slug}`} data-section={p.title} data-tone={p.tone} style={paint(p)}>
         <div className="world__in">
           <div className="world__text">
-            <h3><Decrypt text={p.title} /></h3>
+            <h3><Decrypt text={p.title} data-carry={`${p.slug}-title`} /></h3>
             <p className="world__line">{p.line}</p>
             <dl className="world__proof">
               <div><dt>Held</dt><dd>{p.held[0]}</dd></div>
@@ -57,7 +57,7 @@ export default function Worlds() {
               <a className="wbtn" href={p.repo} target="_blank" rel="noreferrer">Code</a>
             </div>
           </div>
-          <div className="world__demo"><Demo /></div>
+          <div className="world__demo" data-carry={`${p.slug}-demo`}><Demo wide /></div>
         </div>
       </article>
     );

@@ -1,5 +1,6 @@
 // Order here is the order on the site. `world` gives the project its own section on the home page;
-// `ink`, `paper` and `accent` colour its case study. Every number comes from the project's own README or results.
+// `ink`, `paper` and `accent` colour its case study. Every number comes from the project's own README or results;
+// `figures` repeats the ones from `held` that are worth reading from across the room.
 const gh = (r) => `https://github.com/NAMAN-VERMA-02/${r}`;
 
 export const projects = [
@@ -8,7 +9,7 @@ export const projects = [
     line: 'Catches AI coding agents breaking your repo’s unwritten rules.',
     intro: 'Agents write code that looks finished: it calls a method that doesn’t exist, or adds a module nothing imports. wirecheck learns how your repository really fits together and checks every agent change against it. It runs offline, with no model in the loop.',
     tech: ['Python', 'Claude Code hooks', 'MCP', 'GitHub Action', 'SARIF'],
-    repo: gh('wirecheck'), paper: '#0d1117', ink: '#e6edf3', accent: '#3fb950', tone: 'dark',
+    repo: gh('wirecheck'), image: '/images/wirecheck.webp', paper: '#0d1117', ink: '#e6edf3', accent: '#3fb950', tone: 'dark',
     why: 'Linters don’t know your project, type checkers often aren’t run, and the tests are the ones the agent wrote. Nobody checks whether “Done, all tests pass” is true.',
     built: [
       'Reads the repository and works out what exists, how it is called, where new modules must be registered and which files change together.',
@@ -16,6 +17,7 @@ export const projects = [
       'Hooks that check after each edit and stop the agent from finishing while errors remain. Also runs as an MCP server, a pre-commit hook and a GitHub Action.',
       'Checks the agent’s own summary too: “Added tests” with no test file is an error.',
     ],
+    figures: [['448', 'real pull requests checked'], ['21 of 21', 'errors it raised were real'], ['0.8%', 'false alarms on 240 human commits']],
     held: [
       'On 448 real pull requests by Copilot, Claude Code, Codex, Devin and Cursor, it raised 21 errors. I checked each one in the source and all 21 are real.',
       'On 240 held-out human commits from projects like Django and FastAPI, 2 drew a false alarm (0.8%).',
@@ -28,13 +30,14 @@ export const projects = [
     line: 'Does your LLM spending cap hold when 30 calls land at once?',
     intro: 'capproof sends traffic through an LLM gateway while breaking things on purpose, then checks the result against a fake provider that keeps its own bill. It trusts nothing the gateway says about itself.',
     tech: ['Go', 'SQLite', 'Docker', 'GitHub Actions'],
-    repo: gh('capproof'), paper: '#f3ede2', ink: '#1d1a16', accent: '#c8372b', tone: 'light',
+    repo: gh('capproof'), image: '/images/capproof.webp', paper: '#f3ede2', ink: '#1d1a16', accent: '#c8372b', tone: 'light',
     why: 'Most gateways count spend after a response arrives. A burst of parallel calls, a dropped stream or a response with no usage data can push the real bill well past the cap, and nobody finds out until the invoice.',
     built: [
       'Burst, sequential and disconnect scenarios, judged only by the provider’s bill: HELD, BREACHED or INCONCLUSIVE.',
       'Two calibration gateways. The suite must catch the naive one and pass the strict one, or its other verdicts mean nothing.',
       'capd, a reference gateway that reserves a call’s worst-case cost in a durable ledger before forwarding it.',
     ],
+    figures: [['300.8%', 'of its cap: what the naive gateway billed'], ['90.2%', 'of its cap: where the strict one stopped']],
     held: ['The naive gateway billed 300.8% of its cap. The strict one stopped at 90.2%.', 'CI proves on every push that the suite can tell the two apart.'],
     open: ['Not yet run against a real provider’s billing.', 'The safety costs about 53 ms at p99 at 1,000 calls a second on a laptop, over my 10 ms target.'],
   },
@@ -43,13 +46,14 @@ export const projects = [
     line: 'The same sentence costs up to 12.9 times more tokens in Odia than in English.',
     intro: 'Language models read, bill and remember in tokens. tokentax measures how many more of them an Indian language needs for the same meaning, across 15 languages and 10 real tokenizers.',
     tech: ['Python', 'tiktoken', 'Hugging Face tokenizers', 'FLORES-200'],
-    repo: gh('tokentax'), live: 'https://naman-verma-02.github.io/tokentax/', paper: '#0e1130', ink: '#f1ebdf', accent: '#f2b552', tone: 'dark',
+    repo: gh('tokentax'), image: '/images/tokentax.webp', live: 'https://naman-verma-02.github.io/tokentax/', paper: '#0e1130', ink: '#f1ebdf', accent: '#f2b552', tone: 'dark',
     why: 'More tokens means a bigger API bill, slower answers and less room in the context window, for the same content. Few people building for India have seen the size of that gap.',
     built: [
       'A study over 1,012 human-translated sentences per language, with a 95% bootstrap interval on every figure.',
       'A command line tool that runs the same comparison on your own text.',
       'An interactive site that draws every token as a dot.',
     ],
+    figures: [['1', 'English'], ['1.57', 'Hindi on GPT-4o'], ['4.76', 'Hindi on GPT-4']],
     held: ['GPT-4o’s tokenizer cut Hindi from 4.76 to 1.57 times the English count.', 'Some “cheap” results are really lost text: mBERT turns 86% of its Odia tokens into [UNK]. The tool flags them.'],
     open: ['It counts tokens only. It doesn’t measure real API bills.'],
   },
@@ -58,7 +62,7 @@ export const projects = [
     line: 'Attacks an MCP server’s tools, and reports only what it can prove.',
     intro: 'MCP servers give AI models tools that touch files and run commands. mcpfuzz checks whether a server follows the protocol, and whether its tools can be turned against the machine they run on.',
     tech: ['Go', 'Docker', 'MCP', 'JSON-RPC'],
-    repo: gh('mcpfuzz'), paper: '#07090c', ink: '#e6edf3', accent: '#3ddc84', tone: 'dark',
+    repo: gh('mcpfuzz'), image: '/images/mcpfuzz.webp', paper: '#07090c', ink: '#e6edf3', accent: '#3ddc84', tone: 'dark',
     why: 'A scanner that cries wolf gets ignored. A path traversal counts here only when a random canary file’s contents come back, and a shell injection only when the injected command leaves a marker file.',
     built: [
       'Passive checks for both protocol eras, which call no tools.',
@@ -74,7 +78,7 @@ export const projects = [
     line: 'Records an AI agent once, replays it offline, and tells you what changed.',
     intro: 'Change an agent’s prompt or model and it can quietly skip a step. agentreplay records what the agent did, then tests the new version against the recorded tools, so nothing real gets touched.',
     tech: ['Go', 'MCP', 'YAML policy', 'GitHub Actions'],
-    repo: gh('agentreplay'), paper: '#0b1d1f', ink: '#f2ead8', accent: '#ff8a3d', tone: 'dark',
+    repo: gh('agentreplay'), image: '/images/agentreplay.webp', paper: '#0b1d1f', ink: '#f2ead8', accent: '#ff8a3d', tone: 'dark',
     why: 'A normal test never notices that an agent picked a different tool, sent different arguments or left a step out.',
     built: [
       'Three modes: record a baseline, replay it offline, or test a changed agent against the recorded tool results.',
@@ -96,6 +100,7 @@ export const projects = [
       'A command line tool and a small local web interface.',
       'A test that makes every network call raise an error, then indexes and searches real images anyway.',
     ],
+    figures: [['95', 'of 100 found by meaning'], ['75', 'of 100 found by keyword']],
     held: ['Meaning search puts the right screenshot in the top three for 95 of 100 queries. Keyword search manages 75.', 'Written and committed before the first run: every query, and every hard look-alike image.'],
     open: ['The default mix scores 89, below meaning search alone.', 'The test screenshots are synthetic, and I wrote the queries.'],
   },
@@ -111,6 +116,7 @@ export const projects = [
       'A monitor that spots robots waiting on each other in a circle and breaks the loop.',
       'A 3D world you can walk through, plus a flat view for reading the whole map.',
     ],
+    figures: [['500', 'robots on one floor'], ['1.48 ms', 'to plan a step, on average'], ['0', 'collisions in the benchmark runs']],
     held: ['500 robots planned in 1.48 ms per step on average.', 'Every step is checked for collisions. Benchmarks ran 1,000 steps on three seeds per map with none.'],
     open: ['It is a simulation. No real robot has run it.'],
   },
@@ -122,6 +128,7 @@ export const projects = [
     repo: gh('slotwise'), live: 'https://naman-verma-02.github.io/slotwise/', image: '/images/slotwise.webp', paper: '#efefec', ink: '#191917', accent: '#f26a1b', tone: 'light',
     why: 'Everyone says smarter slotting saves walking. I wanted to know how much, and what happens to that saving once the floor gets busy.',
     built: ['Four slotting strategies and three routing methods.', 'A congestion model for pickers sharing narrow aisles.', 'A floor builder for trying your own layout.'],
+    figures: [['61%', 'less walking per order than random placement'], ['16', 'pickers, and the lead is gone']],
     held: ['Keeping products that sell together close cuts walking per order by 61% against random placement.', 'With 16 pickers that lead disappears, because the same aisles jam.'],
     open: ['The floor builder’s simulation needs the local server. The public page is a replay.'],
   },
@@ -133,6 +140,7 @@ export const projects = [
     repo: gh('loadwise'), live: 'https://naman-verma-02.github.io/loadwise/', image: '/images/loadwise.webp', paper: '#0b0e14', ink: '#e7ebf3', accent: '#f2c230', tone: 'dark',
     why: 'A load plan that ignores axle limits, fragile boxes or delivery order can’t be used at a real dock.',
     built: ['A packer with rules for support, weight, axle load, fragile boxes and last-in-first-out delivery.', 'A bidding round between trucks, followed by repairs and swaps.', 'A checker that validates every finished load from scratch.'],
+    figures: [['87.8%', 'of the container filled, on average'], ['3.2', 'points behind the best published method']],
     held: ['Fills 87.8% of the container on average over the published BR1 to BR15 benchmark.'],
     open: ['The best published method I compared against is still 3.2 points ahead.', 'The public page is a replay.'],
   },
@@ -144,6 +152,7 @@ export const projects = [
     repo: gh('tabletap'), live: 'https://tabletap-blush-phi.vercel.app', image: '/images/tabletap.webp', paper: '#1c130d', ink: '#fbf1e4', accent: '#f08a3c', tone: 'dark',
     why: 'Small restaurants need the order, the kitchen and the bill to agree without buying a till system.',
     built: ['Owner and staff roles, menus, printable table codes and order history.', 'A live kitchen board with timers and late-order warnings.', 'Analytics computed in a single database query.'],
+    figures: [['51', 'API and real-time tests in CI']],
     held: ['51 API and real-time tests run in CI.', 'The server prices every order itself, so a tampered phone can’t change the bill.'],
     open: ['The demo’s server sleeps, so its first request can take up to 50 seconds.', 'Image upload and staff management are still to do.'],
   },
@@ -163,9 +172,10 @@ export const projects = [
     line: 'Holds an AI agent’s risky action until a person approves it on their phone.',
     intro: 'Built over three days at CodeX 3.0 for the AI agent governance problem. Every agent has a human owner, and every step lands in a hash-chained record.',
     tech: ['TypeScript', 'Next.js', 'Web Push', 'QR approvals'],
-    repo: 'https://github.com/eNVy-rights/abhed', image: '/images/codex-stage.jpg', paper: '#14110e', ink: '#f3ece0', accent: '#d9a441', tone: 'dark',
+    repo: 'https://github.com/eNVy-rights/abhed', image: '/images/codex-stage.webp', paper: '#14110e', ink: '#f3ece0', accent: '#d9a441', tone: 'dark',
     why: 'Companies give agents real power over refunds and data. When something goes wrong, nobody can say which person was responsible.',
     built: ['Approvals tied to a hash of the exact action. Change the amount by ₹1 and the approval is void.', 'Risky actions wait until someone scans a code and approves them on their own phone. On stage, that was a ₹40,000 refund.', 'The same prompt-injection attack shown with and without Abhed, side by side.'],
+    figures: [['₹1', 'of change voids an approval']],
     held: ['Edit one row of the record and Verify points to the exact entry.'],
     open: ['A hackathon build that has not been used in production.'],
   },

@@ -13,15 +13,16 @@ function Dots({ n, cols, kind = '' }) {
   );
 }
 
-const cols = window.innerWidth < 640 ? 25 : 43;
-export default function Tokentax() {
+const most = Math.max(...languages.map((l) => l.gpt4));
+export default function Tokentax({ wide = false }) {
+  const cols = innerWidth < 640 ? 25 : wide && innerWidth >= 1000 ? 60 : 43;
   const [ref, seen] = useSeen(0.3);
   const [name, setName] = useState('Odia');
   const [tok, setTok] = useState('gpt4');
   const l = languages.find((x) => x.name === name);
   const n = l[tok];
   return (
-    <div ref={ref} className="tt">
+    <div ref={ref} className="tt" style={{ '--tall': Math.ceil(most / cols) / cols }}>
       <div className="tt__row">
         <p><b>English</b><span>{english[tok]} tokens</span></p>
         <p className="tt__text">{english.text}</p>

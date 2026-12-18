@@ -1,42 +1,47 @@
+import { Suspense, lazy } from 'react';
 import { projects } from '../data/projects.js';
 import { Link } from '../router.jsx';
 import Decrypt from '../components/Decrypt.jsx';
+import Story from '../components/Story.jsx';
 import { demos, paint } from '../worlds/Worlds.jsx';
+import '../styles/case.css';
 
-const Points = ({ title, items }) => <section><h2>{title}</h2><ul>{items.map((b) => <li key={b}>{b}</li>)}</ul></section>;
+// These five have no section on the home page, so their demos load only here.
+const more = {
+  slotwise: lazy(() => import('../worlds/Slotwise.jsx')),
+  loadwise: lazy(() => import('../worlds/Loadwise.jsx')),
+  tabletap: lazy(() => import('../worlds/Tabletap.jsx')),
+  setu: lazy(() => import('../worlds/Setu.jsx')),
+  abhed: lazy(() => import('../worlds/Abhed.jsx')),
+};
 
 export default function ProjectPage({ project: p }) {
-  const Demo = demos[p.slug];
+  const Demo = demos[p.slug] || more[p.slug];
   const next = projects[(projects.indexOf(p) + 1) % projects.length];
   return (
-    <article className={`case world--${p.slug}`} data-tone={p.tone} style={paint(p)}>
+    <article className={`case world--${p.slug}`} data-section={p.title} data-tone={p.tone} style={paint(p)}>
       <header className="case__head wrap">
-        <h1><Decrypt text={p.title} /></h1>
-        <p className="case__line">{p.line}</p>
-        <div className="case__meta">
-          <div>
+        <h1><Decrypt text={p.title} data-carry={`${p.slug}-title`} /></h1>
+        <div className="case__lead">
+          <p className="case__line">{p.line}</p>
+          <div className="case__intro">
             <p>{p.intro}</p>
             <div className="row">
               {p.live && <a className="wbtn wbtn--fill" href={p.live} target="_blank" rel="noreferrer">Open it live</a>}
               <a className={`wbtn ${p.live ? '' : 'wbtn--fill'}`} href={p.repo} target="_blank" rel="noreferrer">Code on GitHub</a>
             </div>
           </div>
-          <dl>
+          <dl className="case__facts">
             <div><dt>Kind</dt><dd>{p.kind}</dd></div>
             <div><dt>Date</dt><dd>{p.date}</dd></div>
             <div><dt>Made with</dt><dd>{p.tech.join(', ')}</dd></div>
           </dl>
         </div>
       </header>
-      <div className="case__demo wrap">{Demo ? <Demo /> : <img src={p.image} alt={p.slug === 'abhed' ? 'Naman on the CodeX 3.0 stage, where Abhed was shown' : `${p.title} running`} />}</div>
-      <div className="case__body wrap">
-        <section><h2>The problem</h2><p>{p.why}</p></section>
-        <Points title="What I built" items={p.built} />
-        <Points title="What held" items={p.held} />
-        <Points title="Not tested or not there yet" items={p.open} />
-      </div>
-      <Link to={`/work/${next.slug}`} className="case__next" style={paint(next)}>
-        <span className="wrap"><span>Next project</span><Decrypt text={next.title} /></span>
+      <div className="case__demo wrap"><div className="case__rise" data-carry={`${p.slug}-demo`}><Suspense fallback={<div className="case__wait" />}><Demo /></Suspense></div></div>
+      <Story project={p} />
+      <Link to={`/work/${next.slug}`} className={`case__next world--${next.slug}`} style={paint(next)}>
+        <span className="wrap"><span>Next project</span><Decrypt text={next.title} data-carry={`${next.slug}-title`} /></span>
       </Link>
     </article>
   );

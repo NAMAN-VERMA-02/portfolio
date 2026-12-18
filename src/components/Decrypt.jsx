@@ -7,7 +7,7 @@ const pick = () => POOL[(Math.random() * POOL.length) | 0];
 
 // Text that decrypts out of Devanagari into English, and into Hindi while the cursor is on it.
 // The English keeps its place the whole time, so nothing on the page moves.
-export default function Decrypt({ text, hi = hindi[text], as: Tag = 'span', className = '', delay = 0, run }) {
+export default function Decrypt({ text, hi = hindi[text], as: Tag = 'span', className = '', delay = 0, run, ...rest }) {
   const box = useRef(null);
   const en = useRef(null);
   const other = useRef(null);
@@ -81,7 +81,7 @@ export default function Decrypt({ text, hi = hindi[text], as: Tag = 'span', clas
   const swaps = hi && finePointer;
 
   return (
-    <Tag ref={box} className={`decrypt ${className}`} onPointerEnter={swaps ? enter : undefined} onPointerLeave={swaps ? leave : undefined}>
+    <Tag ref={box} className={`decrypt ${className}`} {...rest} onPointerEnter={swaps ? enter : undefined} onPointerLeave={swaps ? leave : undefined}>
       <span className="sr-only">{text}</span>
       <span ref={en} className="decrypt__en" aria-hidden="true">
         {text.split(' ').map((w, i) => (
