@@ -1,6 +1,6 @@
 export const profile = {
   name: 'Naman Verma',
-  email: 'naman.2428cs1673@kiet.edu',
+  email: 'dev.nxmxn@gmail.com',
   linkedin: 'https://www.linkedin.com/in/naman-verma-851545328',
   github: 'https://github.com/NAMAN-VERMA-02',
   cv: '/Naman_Verma_CV.pdf',

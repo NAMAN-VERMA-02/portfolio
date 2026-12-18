@@ -2,7 +2,7 @@
 // Sends the contact form to my inbox through Resend (https://resend.com).
 // Needs the RESEND_API_KEY environment variable set in Vercel.
 
-const TO = process.env.CONTACT_TO || 'naman.2428cs1673@kiet.edu';
+const TO = process.env.CONTACT_TO || 'dev.nxmxn@gmail.com';
 const FROM = process.env.CONTACT_FROM || 'Portfolio <onboarding@resend.dev>';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
