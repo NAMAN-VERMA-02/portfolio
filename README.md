@@ -9,11 +9,11 @@ The design comes from photoelasticity. Clear plastic looks plain until you load 
 ## What to try
 
 - **Press and hold the portrait.** It comes apart into tens of thousands of grains, then comes back as a different photo.
-- **Scroll.** The first portrait breaks up and re-forms as the second.
-- **Push the name.** The letters share a fixed width, so one widens as its neighbours give way.
+- **Scroll into the press.** My name stands in glass on a hydraulic press. Scrolling lowers it, and a click slams it.
+- **Follow the wheel.** The scrollbar is a disc with my name on it that rolls down the edge. Drag it to scrub, click it to go back up.
+- **Hover a heading.** It scrambles and turns into Hindi. The translations live in `src/data/hindi.js`.
 - **Turn the theme switch.** A real polariscope has a dark field and a light field, a quarter turn apart.
 - **Use the demos.** Seven projects have their own section, in their own repository's style, with figures from a real run.
-- **Spin the न.** It was modelled in Blender. Each vertex stores how thin the plastic is there, and the shader turns that into colour.
 
 ## Pages
 
@@ -24,11 +24,12 @@ The design comes from photoelasticity. Clear plastic looks plain until you load 
 React 18, Vite, three.js, Lenis and plain CSS. The contact form is a Vercel function that sends mail through Resend.
 
 ```
-src/gl/          portrait and letter scenes, with their shaders
+src/gl/          portrait, press and letter scenes, with their shaders and shared palette
 src/worlds/      one demo per project (pibt.js is a small robot planner, with a test)
-src/components/  hero, cursor, scroller, decrypting text, photo strip, ...
+src/components/  hero, press, wheel, cursor, decrypting text, photo strip, ...
 src/data/        all content: projects, pull requests, photos, profile
-src/lib/         animation loop, smooth scrolling, theme
+src/lib/         one animation loop, section positions, loading order, theme
+public/3d/       meshes modelled in Blender, gzipped; each vertex stores how thin or how shaded it is
 public/portraits/  cut-outs, each with a map of depth and distance from the outline
 ```
 
