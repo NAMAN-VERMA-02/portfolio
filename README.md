@@ -1,61 +1,54 @@
 # Naman Verma · Portfolio
 
-My personal portfolio. I'm a third-year B.Tech Computer Science student (Section C) at KIET Group of Institutions, Ghaziabad, graduating in 2028.
+![The home page: Naman in a green overshirt, surrounded by bands of colour](public/images/og.jpg)
 
-The design takes its cue from editorial VC sites like varsity.vc: a live clock in the top bar, a full-screen photo split into a 3×2 grid of tiles that fill with colour as you scroll, big serif headlines and hairline rules.
+**Live:** https://portfolio-naman-fbbb.vercel.app
+
+The design comes from photoelasticity. Clear plastic looks plain until you load it; between two polarisers, the stress shows up as bands of colour. My projects are about putting software under load, so the site works the same way: it stays neutral until you press on something.
+
+## What to try
+
+- **Press and hold the portrait.** It comes apart into tens of thousands of grains, then comes back as a different photo.
+- **Scroll.** The first portrait breaks up and re-forms as the second.
+- **Push the name.** The letters share a fixed width, so one widens as its neighbours give way.
+- **Turn the theme switch.** A real polariscope has a dark field and a light field, a quarter turn apart.
+- **Use the demos.** Seven projects have their own section, in their own repository's style, with figures from a real run.
+- **Spin the न.** It was modelled in Blender. Each vertex stores how thin the plastic is there, and the shader turns that into colour.
 
 ## Pages
 
-`/` home · `/work` all projects · `/work/<slug>` a case study per project · `/codex` the CodeX 3.0 hackathon story · `/about` · `/journey` · `/contact`
-
-## Motion (kept light)
-
-- Intro loader with a 000 → 100 counter, shown once per visit
-- Curtain page transitions between routes (three colour panels)
-- Glyph "decode" effect on headings and links
-- Custom cursor (dot + trailing ring) that grows on links and shows labels like *View* and *Open*; off on touch screens
-- Smooth, weighted wheel scrolling with [Lenis](https://github.com/darkroomengineering/lenis), a custom scrollbar and a scroll progress line
-- Scroll-in reveals, image wipes, counters, marquees, hover previews on the work list
-- Everything respects `prefers-reduced-motion`
+`/` · `/work` · `/work/<slug>` · `/about` · `/codex` · `/contact`
 
 ## Stack
 
-- **React 18 + Vite**: components, no UI library, a tiny custom router (`src/router.jsx`)
-- **Plain CSS**: design tokens in CSS variables, one stylesheet per component, fully responsive
-- **Vercel serverless function** (`api/contact.js`): the contact form backend, which sends mail through Resend
+React 18, Vite, three.js, Lenis and plain CSS. The contact form is a Vercel function that sends mail through Resend.
 
-## Run locally
+```
+src/gl/          portrait and letter scenes, with their shaders
+src/worlds/      one demo per project (pibt.js is a small robot planner, with a test)
+src/components/  hero, cursor, scroller, decrypting text, photo strip, ...
+src/data/        all content: projects, pull requests, photos, profile
+src/lib/         animation loop, smooth scrolling, theme
+public/portraits/  cut-outs, each with a map of depth and distance from the outline
+```
+
+## Run it
 
 ```bash
 npm install
 npm run dev
+npm test        # the robot planner never lets two robots collide
+npm run build
 ```
 
-Build with `npm run build`. The output goes to `dist/`.
+## Change things
 
-## Structure
+- **Add a project:** add an object to `src/data/projects.js`. It gets a row and its own page. Set `world: true` and add a demo in `src/worlds/` to give it a section on the home page.
+- **Merged pull requests:** the list updates itself from GitHub's search API. If GitHub doesn't answer, the checked list in `src/data/openSource.js` stays.
+- **Contact form:** set `RESEND_API_KEY` (and optionally `CONTACT_TO`) in Vercel. Without a key, the form tells the visitor to email me instead.
 
-```
-api/contact.js        POST /api/contact: validation, honeypot, email via Resend
-public/               photos, CV PDF
-src/pages/            one file per page
-src/components/       TopBar, Menu, Hero, Cursor, Curtain, Loader, GlyphText, WorkList, Marquee, ...
-src/data/             profile, projects, codex, skills, journey, nav (all the content lives here)
-src/hooks/            useClock, useReveal, useSmoothScroll
-src/styles/           tokens, global styles, per-component CSS
-```
+## Accessibility
 
-## Adding a project
+With reduced motion turned on, the particles, smooth scrolling and scrambled text are off and the hero becomes a normal page. Without WebGL, the still photo stays. The demos work from the keyboard.
 
-Add one object to the top of `src/data/projects.js`. Its card, filter tag and its own page at `/work/<slug>` appear automatically.
-
-## Contact form setup
-
-In Vercel → Project → Settings → Environment Variables, add:
-
-| Name | Value |
-|---|---|
-| `RESEND_API_KEY` | your key from resend.com |
-| `CONTACT_TO` *(optional)* | inbox to receive messages |
-
-Without a key, the form tells the visitor to email me directly instead.
+Type: Anek by Ek Type and Tiro Devanagari by Tiro Typeworks, both under the SIL Open Font License.
