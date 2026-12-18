@@ -4,7 +4,8 @@ import { scrollMax, sectionAt } from '../lib/sections.js';
 import { isLight } from '../lib/theme.js';
 import Wheel from './Wheel.jsx';
 
-// The scroller: a wheel that rolls down the edge as you read. Drag it to scrub, click it to roll back up.
+// The scroller: a wheel that rolls down the edge exactly as far as you scroll, one turn per screen, and rests when you do.
+// Drag it to scrub, click it to roll back up.
 export default function Roller() {
   const btn = useRef(null);
   const spin = useRef(null);
@@ -14,7 +15,7 @@ export default function Roller() {
 
   useEffect(() => {
     const el = btn.current;
-    let y = null, angle = 0, speed = 0, last = scrollY, idle = 0, size = 0, H = 0, shown = '', ink = '', end = null, live = null, per = -1;
+    let y = null, last = scrollY, idle = 0, size = 0, H = 0, shown = '', ink = '', end = null, live = null, per = -1, turn = '';
     const fit = () => { size = el.offsetWidth; H = innerHeight; };
     fit();
     addEventListener('resize', fit);
@@ -24,10 +25,9 @@ export default function Roller() {
       const p = clamp(s / scrollMax());
       const goal = 84 + p * (H - 84 - size - 20);
       y = y === null ? goal : damp(y, goal, 16, dt);
-      speed = damp(speed, d / Math.max(dt, 0.001), 9, dt);
-      angle += ((reduced ? 0 : 9) + speed * 0.16) * dt;
       el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
-      spin.current.style.transform = `rotate(${(reduced ? p * 360 : angle).toFixed(1)}deg)`;
+      const angle = `rotate(${((reduced ? p : s / H) * 360).toFixed(1)}deg)`;
+      if (angle !== turn) spin.current.style.transform = turn = angle;
 
       const here = sectionAt(s + y + size / 2);
       const tone = here?.tone === 'dark' || here?.tone === 'light' ? here.tone : isLight() ? 'light' : 'dark';

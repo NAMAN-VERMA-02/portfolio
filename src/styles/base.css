@@ -85,6 +85,10 @@ input, textarea { caret-color: #d96a8f; }
   mask: conic-gradient(from 180deg at var(--vx, 50%) var(--vy, 50%), #000 calc(var(--sweep) - 12deg), transparent var(--sweep));
   animation: sweep .95s cubic-bezier(.65, 0, .2, 1) both;
 }
+/* the cursor stays live above the change; the picture of it on the old page is dropped */
+::view-transition-group(cursor) { animation: none; z-index: 9; }
+::view-transition-old(cursor) { display: none; }
+::view-transition-new(cursor) { animation: none; mix-blend-mode: normal; }
 @keyframes sweep { from { --sweep: 0deg; } to { --sweep: 372deg; } }
 
 @media (prefers-reduced-motion: reduce) {

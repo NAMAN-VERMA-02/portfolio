@@ -32,9 +32,10 @@ export default function Loader() {
       try { sessionStorage.setItem('nv-seen', '1'); } catch { /* shows again next time */ }
       const dock = document.querySelector('.roller').getBoundingClientRect();
       const now = wheel.current.getBoundingClientRect();
+      // rolls there in whole turns, so it arrives upright, the way the scroller stands at the top
       const x = dock.left + dock.width / 2 - now.left - now.width / 2, y = dock.top + dock.height / 2 - now.top - now.height / 2;
       wheel.current.animate(
-        [{ transform: 'none' }, { transform: `translate(${x}px, ${y}px) scale(${dock.width / now.width}) rotate(${(x / (now.width / 2)) * 57.3}deg)` }],
+        [{ transform: 'none' }, { transform: `translate(${x}px, ${y}px) scale(${dock.width / now.width}) rotate(${Math.round((x / (now.width / 2)) * 0.159) * 360}deg)` }],
         { duration: 1150, easing: 'cubic-bezier(.6, 0, .15, 1)', fill: 'forwards' },
       );
       setPhase('out');

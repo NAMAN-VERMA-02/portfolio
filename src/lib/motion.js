@@ -18,12 +18,13 @@ const subs = new Set();
 let raf = 0;
 let last = 0;
 function tick(t) {
+  // booked first: if one scene throws, the cursor and the scrolling carry on
+  raf = subs.size ? requestAnimationFrame(tick) : 0;
   const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
   last = t;
   lenis?.raf(t);
   view.y = window.scrollY;
   subs.forEach((f) => f(t / 1000, dt));
-  raf = subs.size ? requestAnimationFrame(tick) : 0;
 }
 export function onFrame(f) {
   subs.add(f);
@@ -50,6 +51,7 @@ export function startScroll() {
   };
 }
 export function scrollTo(target, immediate = false) {
+  if (immediate) lenis?.resize(); // a new page can be longer than the one it measured
   if (lenis) lenis.scrollTo(target, { immediate, force: true });
   else if (typeof target === 'number') window.scrollTo({ top: target, behavior: immediate || reduced ? 'instant' : 'smooth' });
   else target?.scrollIntoView({ behavior: immediate || reduced ? 'instant' : 'smooth' });

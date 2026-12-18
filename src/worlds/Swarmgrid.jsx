@@ -95,6 +95,7 @@ export default function Swarmgrid() {
       ratio = Math.min(devicePixelRatio || 1, 2);
       w = el.clientWidth;
       h = el.clientHeight;
+      if (!w || !h) return; // a hidden pane has no size
       u = Math.min(w / (COLS + ROWS + 0.4), (h - 4) / ((COLS + ROWS) / 2 + 2));
       ox = w / 2 - ((COLS - ROWS) / 2) * u;
       oy = (h - ((COLS + ROWS) / 2) * u) / 2 + u * 0.95;
@@ -108,7 +109,7 @@ export default function Swarmgrid() {
     const io = new IntersectionObserver(([v]) => { seen = v.isIntersecting; });
     io.observe(el);
     const off = reduced ? () => {} : onFrame((_, dt) => {
-      if (!seen) return;
+      if (!seen || !art) return;
       clock += dt / 0.34;
       if (clock >= 1) {
         clock %= 1;

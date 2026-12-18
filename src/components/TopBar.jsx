@@ -23,7 +23,7 @@ export default function TopBar() {
 
   // Project sections bring their own colours, so the bar takes its ink from whatever is under it.
   useEffect(() => {
-    let was;
+    let was = null;
     return onFrame(() => {
       const under = sectionAt(view.y + 34);
       if (was === under?.el || !bar.current) return;
