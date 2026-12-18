@@ -95,6 +95,14 @@ export class LetterScene {
     return Boolean(h);
   }
 
+  // a load somewhere on the front of it
+  poke() {
+    const p = this.mesh.geometry.attributes.position;
+    let i = 0;
+    do i = (Math.random() * p.count) | 0; while (p.getZ(i) < 0);
+    this.u.uHit.value.fromBufferAttribute(p, i);
+  }
+
   render() {
     this.renderer.render(this.scene, this.camera);
   }

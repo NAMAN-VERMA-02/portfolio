@@ -2,12 +2,13 @@ import { profile, skills } from '../data/profile.js';
 import { journey } from '../data/journey.js';
 import Decrypt from '../components/Decrypt.jsx';
 import Filmstrip from '../components/Filmstrip.jsx';
+import Portraits from '../components/Portraits.jsx';
 import ContactCta from '../components/ContactCta.jsx';
 
 export default function AboutPage() {
   return (
     <>
-      <section className="page about wrap">
+      <section className="page about wrap" data-section="About">
         <div className="about__text">
           <h1><Decrypt text="I trust software after I’ve tried to break it" /></h1>
           <p>
@@ -24,17 +25,17 @@ export default function AboutPage() {
             <a className="btn btn--line" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
           </div>
         </div>
-        <img className="about__photo" src="/portraits/event.webp" width="720" height="900" alt="Naman in a navy shirt with a purple lanyard and a teal backpack" />
+        <Portraits />
       </section>
-      <section className="wrap split" id="journey">
+      <section className="wrap path" id="journey" data-section="How I got here">
         <h2><Decrypt text="How I got here" /></h2>
         <ol className="journey">{journey.map(([when, what, text]) => <li key={what}><time>{when}</time><div><h3>{what}</h3><p>{text}</p></div></li>)}</ol>
       </section>
-      <section className="wrap split">
+      <section className="wrap kit" data-section="What I work with">
         <h2><Decrypt text="What I work with" /></h2>
-        <dl className="facts">{skills.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <dl>{skills.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       </section>
-      <section className="photos"><Filmstrip /></section>
+      <section className="photos" data-section="Photos"><Filmstrip /></section>
       <ContactCta />
     </>
   );

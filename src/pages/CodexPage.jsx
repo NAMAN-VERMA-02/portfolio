@@ -1,13 +1,23 @@
+import { Suspense, lazy } from 'react';
 import { codex } from '../data/codex.js';
+import { findProject } from '../data/projects.js';
 import { Link } from '../router.jsx';
+import { paint } from '../worlds/Worlds.jsx';
 import Decrypt from '../components/Decrypt.jsx';
+
+const Abhed = lazy(() => import('../worlds/Abhed.jsx'));
+const Photo = ({ p }) => <figure><img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" /><figcaption>{p.caption}</figcaption></figure>;
 
 export default function CodexPage() {
   const [stage, team, venue] = codex.photos;
+  const abhed = findProject('abhed');
+  // day one: checking in. Day two: the thing itself. Day three: the people it was shown to.
+  const shown = [<Photo p={venue} />, <Suspense fallback={<div className="case__wait" />}><Abhed /></Suspense>, <Photo p={team} />];
   return (
-    <article className="page codex">
-      <header className="codex__head wrap">
-        <div>
+    <article className="codex">
+      <header className="codex__head" data-section="CodeX 3.0">
+        <img src={stage.src} srcSet={`${stage.src.replace('.webp', '-800.webp')} 800w, ${stage.src} 1200w`} sizes="(max-width: 900px) 100vw, 52vw" alt={stage.alt} width={stage.w} height={stage.h} fetchpriority="high" />
+        <div className="wrap">
           <h1><Decrypt text="Three days at CodeX 3.0" /></h1>
           <p>{codex.intro}</p>
           <dl className="facts">
@@ -16,13 +26,21 @@ export default function CodexPage() {
             <div><dt>Problem</dt><dd>AI agent governance and human accountability</dd></div>
           </dl>
         </div>
-        <img src={stage.src} alt={stage.alt} width="1200" height="1600" fetchpriority="high" />
       </header>
-      <ol className="codex__days wrap">{codex.timeline.map((d) => <li key={d.day}><h2>{d.day.replace('Day 0', 'Day ')}</h2><h3>{d.title}</h3><p>{d.text}</p></li>)}</ol>
-      <div className="codex__pair wrap">
-        {[team, venue].map((p) => <figure key={p.src}><img src={p.src} alt={p.alt} loading="lazy" /><figcaption>{p.caption}</figcaption></figure>)}
-      </div>
-      <p className="wrap codex__end"><Link to="/work/abhed" className="btn">See what we built</Link></p>
+      {codex.timeline.map((d, i) => (
+        <section key={d.day} className={`day day--${i + 1}`} data-section={`Day ${i + 1}`} data-tone={i === 1 ? 'dark' : undefined} style={i === 1 ? { ...paint(abhed), '--top': abhed.paper } : undefined}>
+          <div className="wrap">
+            <div className="day__text">
+              <h2>Day <b>{i + 1}</b></h2>
+              <h3>{d.title}</h3>
+              <p>{d.text}</p>
+              {i === 1 && <Link to="/work/abhed" className="wbtn">How we built it</Link>}
+              {i === 2 && <Link to="/work/abhed" className="btn">See what we built</Link>}
+            </div>
+            <div className="day__show">{shown[i]}</div>
+          </div>
+        </section>
+      ))}
     </article>
   );
 }

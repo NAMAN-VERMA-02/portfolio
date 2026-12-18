@@ -12,8 +12,8 @@ export const codex = {
     { day: 'Day 03', title: 'Demo on stage', text: 'A ₹40,000 refund held until a judge approves it from their own phone, then the Twin Universe prompt-injection attack.' },
   ],
   photos: [
-    { src: '/images/codex-stage.jpg', alt: 'Naman on the CodeX 3.0 stage at PIET with arms wide open', caption: 'The main stage, PIET Panipat', tall: true },
-    { src: '/images/codex-team.jpg', alt: 'Naman with his team and mentors on stage after the event', caption: 'With the team and mentors on stage' },
-    { src: '/images/codex-venue.jpg', alt: 'Naman with a backpack in the PIET lobby next to an astronaut statue', caption: 'Day one, checking in', tall: true },
+    { src: '/images/codex-stage.webp', w: 1200, h: 1600, alt: 'Naman on the CodeX 3.0 stage at PIET with arms wide open', caption: 'The main stage, PIET Panipat', tall: true },
+    { src: '/images/codex-team.jpg', w: 1600, h: 1200, alt: 'Naman with his team and mentors on stage after the event', caption: 'With the team and mentors on stage' },
+    { src: '/images/codex-venue.jpg', w: 1200, h: 1600, alt: 'Naman with a backpack in the PIET lobby next to an astronaut statue', caption: 'Day one, checking in', tall: true },
   ],
 };

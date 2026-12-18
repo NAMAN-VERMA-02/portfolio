@@ -3,8 +3,8 @@ import { clamp, damp, onFrame, reduced } from '../lib/motion.js';
 import { whenNeeded } from '../lib/ready.js';
 import { isLight } from '../lib/theme.js';
 
-// The Blender-made "न". Drag to spin it, press to load it.
-export default function LetterStage() {
+// The Blender-made "न". Drag to spin it, press to load it. `push` lets something else press it: (how hard, how much stays on).
+export default function LetterStage({ push }) {
   const canvas = useRef(null);
 
   useEffect(() => {
@@ -20,7 +20,7 @@ export default function LetterStage() {
         const size = () => { s.resize(el.clientWidth, el.clientHeight); s.render(); };
         const ro = new ResizeObserver(size);
         ro.observe(el);
-        let seen = true, down = false, lx = 0, ly = 0, vx = 0.35, vy = 0, ry = -0.5, rx = 0.12, want = 0;
+        let seen = true, down = false, lx = 0, ly = 0, vx = 0.35, vy = 0, ry = -0.5, rx = 0.12, want = 0, kick = 0, weight = 0;
         const io = new IntersectionObserver(([v]) => { seen = v.isIntersecting; });
         io.observe(el);
         const at = (e) => {
@@ -41,6 +41,7 @@ export default function LetterStage() {
           } else if (e.pointerType === 'mouse') want = s.hit(...at(e)) ? 0.4 : 0;
         };
         const pu = () => { down = false; want = 0; };
+        if (push) push.current = (hard, stays) => { kick = hard; weight = Math.min(0.5, stays); s.poke(); vx += (Math.random() - 0.5) * hard; };
         el.addEventListener('pointerdown', pd);
         el.addEventListener('pointermove', pm);
         ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => el.addEventListener(n, pu));
@@ -59,7 +60,9 @@ export default function LetterStage() {
           s.mesh.rotation.set(rx, ry, 0);
           s.u.uTime.value = reduced ? 0 : t;
           s.u.uLight.value = isLight() ? 1 : 0;
-          s.u.uLoad.value = damp(s.u.uLoad.value, want, want > 0.5 ? 4 : 7, dt);
+          kick = damp(kick, 0, 5, dt);
+          const load = Math.max(want, kick, weight);
+          s.u.uLoad.value = damp(s.u.uLoad.value, load, load > 0.5 ? 9 : 7, dt);
           s.u.uTwist.value = damp(s.u.uTwist.value, clamp(vx * 0.25, -1.5, 1.5), 4, dt);
           s.render();
         });
@@ -71,6 +74,7 @@ export default function LetterStage() {
           el.removeEventListener('pointerdown', pd);
           el.removeEventListener('pointermove', pm);
           ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => el.removeEventListener(n, pu));
+          if (push) push.current = null;
           s.dispose();
         };
       }).catch(() => { /* no WebGL: the typeset letter behind the canvas stays */ }));
@@ -79,7 +83,7 @@ export default function LetterStage() {
       cancel();
       cleanup();
     };
-  }, []);
+  }, [push]);
 
   return (
     <div className="letter" role="img" aria-label="The Devanagari letter न in clear plastic, glowing with stress colours">

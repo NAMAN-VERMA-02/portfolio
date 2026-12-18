@@ -94,7 +94,25 @@
 .loader.is-out .loader__cover { pointer-events: none; -webkit-mask: conic-gradient(from 0deg, transparent calc(var(--sweep) - 12deg), #000 var(--sweep)); mask: conic-gradient(from 0deg, transparent calc(var(--sweep) - 12deg), #000 var(--sweep)); animation: sweep 1.05s cubic-bezier(.65, 0, .2, 1) both; }
 @keyframes turn { to { rotate: 360deg; } }
 
-.foot { --gut-r: clamp(126px, 9vw, 164px); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; padding-block: 2rem 2.2rem; color: var(--mut); border-top: 1px solid var(--line); }
-.foot nav { display: flex; flex-wrap: wrap; gap: 1.6rem; }
-.foot a { text-decoration: none; }
-.foot a:hover { color: var(--fg); }
+/* footer */
+.foot .wrap { max-width: none; }
+.foot { position: relative; border-top: 1px solid var(--line); overflow: clip; }
+.foot__top { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 2fr) minmax(0, 2fr) minmax(0, 3fr); gap: 2.4rem clamp(1.4rem, 3vw, 3.4rem); padding-block: clamp(3rem, 9vh, 6rem) clamp(2.4rem, 7vh, 5rem); }
+.foot__mail { display: grid; gap: .9rem; justify-items: start; }
+.foot__mail p, .foot__time { color: var(--mut); }
+.foot__mail a { font-size: clamp(1.35rem, 2.5vw, 2.4rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; text-decoration: none; overflow-wrap: anywhere; background: linear-gradient(90deg, var(--fringe)) 0 100% / 0 3px no-repeat; padding-bottom: .14em; transition: background-size .6s var(--out-e); }
+.foot__mail a:hover, .foot__mail a:focus-visible { background-size: 100% 3px; }
+.foot nav { display: grid; align-content: start; gap: .1rem; font-weight: 600; }
+.foot nav a { width: fit-content; padding: .3rem 0; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 calc(100% - .25rem) / 0 1.5px no-repeat; transition: background-size .45s var(--out-e); }
+.foot nav a:hover { background-size: 100% 1.5px; }
+.foot__time time { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* the letters stand on the floor: they give downwards, never sideways */
+.foot__name { position: relative; display: flex; justify-content: space-between; font-weight: 800; font-size: calc((100vw - var(--gut) - var(--gut-r)) / 6.5); line-height: .74; letter-spacing: -.035em; white-space: nowrap; user-select: none; -webkit-user-select: none; touch-action: pan-y; padding-bottom: 22px; }
+.foot__name span { display: flex; }
+.foot__name b { position: relative; display: block; font-weight: inherit; padding-top: .1em; transform-origin: 50% 88%; will-change: transform; }
+.foot__name b::after { content: attr(data-c); position: absolute; inset: 0; padding-top: inherit; background: linear-gradient(0deg, var(--fringe), var(--fringe)) 0 88% / 100% 76% no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; opacity: var(--l, 0); }
+@media (max-width: 999px) {
+  .foot__top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .foot__mail, .foot__time { grid-column: 1 / -1; }
+  .foot__name { flex-direction: column; gap: .02em; font-size: min(calc((100vw - var(--gut) * 2 - 60px) / 3.05), 15rem); }
+}
