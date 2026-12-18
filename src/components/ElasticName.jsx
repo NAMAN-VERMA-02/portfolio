@@ -28,9 +28,9 @@ export default function ElasticName({ lines, load }) {
         row.forEach((c, k) => {
           c.w = damp(c.w, 100 + (pull[k] - mean) * 34 - l * 22, 11, dt);
           c.g = damp(c.g, 800 - pull[k] * 420 - l * 300, 11, dt);
-          // redrawing letters this size is slow, so only when the change would show
+          // redrawing letters this size is slow, so only when the change would show, and never on a phone, where each one costs a layout
           const font = `"wdth" ${Math.round(c.w * 2) / 2}, "wght" ${Math.round(c.g / 10) * 10}`;
-          if (font !== c.font) c.n.style.fontVariationSettings = c.font = font;
+          if (finePointer && font !== c.font) c.n.style.fontVariationSettings = c.font = font;
           const s = Math.sin(k * 12.9 + i * 4.1);
           const move = l > 0.002 ? `translate(${s * l * 2.4 + Math.sin(t * 40 + k * 7) * l * 0.8}vw, ${Math.cos(k * 7.7) * l * 5}vh) rotate(${s * l * 9}deg)` : '';
           if (move !== c.move) c.n.style.transform = c.move = move;

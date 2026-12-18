@@ -132,3 +132,11 @@
 .letter:has(.is-live) > span { visibility: hidden; }
 .letter canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
 @media (max-width: 860px) { .cta { grid-template-columns: 1fr; } .letter { order: -1; max-height: 60svh; } }
+
+/* On phones the sections further down are laid out when they come near, instead of all of them before the first paint.
+   Until then each holds the height it measures at 390 px. */
+@media (max-width: 999px) {
+  html:not(.is-whole) :is(.world__in, .more, .oss, .photos, .cta) { content-visibility: auto; contain-intrinsic-size: auto var(--tall, 980px); }
+  .world--tokentax, .world--snapfind { --tall: 1080px; } .world--swarmgrid { --tall: 690px; }
+  .more { --tall: 900px; } .oss { --tall: 1500px; } .photos { --tall: 720px; } .cta { --tall: 745px; }
+}
