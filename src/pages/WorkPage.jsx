@@ -4,12 +4,12 @@ import ProjectList from '../components/ProjectList.jsx';
 
 export default function WorkPage() {
   return (
-    <section className="page wrap">
+    <section className="page wrap" data-section="Work">
       <div className="page__head">
         <h1><Decrypt text="Work" /></h1>
         <p>{projects.length} projects. Every page says what held when I tested it, and what I haven’t tested yet.</p>
       </div>
-      <ProjectList items={projects} />
+      <ProjectList items={projects} as="h2" />
     </section>
   );
 }
