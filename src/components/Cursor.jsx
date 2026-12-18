@@ -1,82 +1,58 @@
 import { useEffect, useRef, useState } from 'react';
-import '../styles/cursor.css';
+import { damp, finePointer, onFrame, pointer, reduced } from '../lib/motion.js';
+import Fiducial from './Fiducial.jsx';
 
-// Custom cursor: a dot that follows exactly and a ring that trails behind.
-// Grows over links; shows a label from data-cursor="…". Off on touch screens.
+// A crash-test target that rolls as you move, opens into a ring over links and names the action where that helps.
 export default function Cursor() {
-  const dot = useRef(null);
+  const mark = useRef(null);
   const ring = useRef(null);
-  const [label, setLabel] = useState('');
-  const [state, setState] = useState('');
-  const [enabled] = useState(
-    () => window.matchMedia('(hover: hover) and (pointer: fine)').matches
-  );
+  const [{ mode, label }, set] = useState({ mode: '', label: '' });
 
   useEffect(() => {
-    if (!enabled) return;
-    document.documentElement.classList.add('has-cursor');
-    const pos = { x: innerWidth / 2, y: innerHeight / 2 };
-    const ringPos = { ...pos };
-    let raf = 0;
-
-    const move = (e) => {
-      pos.x = e.clientX;
-      pos.y = e.clientY;
-      dot.current.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
-    };
-    const loop = () => {
-      ringPos.x += (pos.x - ringPos.x) * 0.18;
-      ringPos.y += (pos.y - ringPos.y) * 0.18;
-      ring.current.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0)`;
-      raf = requestAnimationFrame(loop);
-    };
+    if (!finePointer) return undefined;
+    const root = document.documentElement;
+    const p = { x: pointer.x, y: pointer.y, a: 0, s: 0, lx: pointer.x, ly: pointer.y };
+    const off = onFrame((_, dt) => {
+      if (!pointer.seen) return;
+      root.classList.add('has-cursor');
+      const vx = pointer.x - p.lx, vy = pointer.y - p.ly;
+      p.lx = pointer.x;
+      p.ly = pointer.y;
+      p.x = damp(p.x, pointer.x, reduced ? 60 : 13, dt);
+      p.y = damp(p.y, pointer.y, reduced ? 60 : 13, dt);
+      p.a += vx * 1.6;
+      p.s = damp(p.s, Math.min(0.45, Math.hypot(vx, vy) / 90), 12, dt);
+      const dir = Math.atan2(pointer.y - p.y, pointer.x - p.x);
+      mark.current.style.transform = `translate(${pointer.x}px,${pointer.y}px) rotate(${reduced ? 0 : p.a}deg)`;
+      ring.current.style.transform = `translate(${p.x}px,${p.y}px)`;
+      ring.current.firstChild.style.transform = `rotate(${dir}rad) scale(${1 + p.s},${1 - p.s})`;
+    });
     const over = (e) => {
-      const el = e.target.closest('a, button, [data-cursor], input, textarea, label');
-      if (!el) {
-        setState('');
-        setLabel('');
-        return;
-      }
-      if (el.matches('input, textarea')) {
-        setState('text');
-        setLabel('');
-        return;
-      }
-      const l = el.getAttribute('data-cursor') || '';
-      setLabel(l);
-      setState(l ? 'label' : 'link');
+      const el = e.target.closest?.('[data-cursor], a, button, input, textarea, label, [role="slider"]');
+      if (!el) set({ mode: '', label: '' });
+      else if (el.matches('input:not([type=range]), textarea')) set({ mode: 'text', label: '' });
+      else if (el.dataset.cursor === 'none') set({ mode: '', label: '' });
+      else set({ mode: el.dataset.cursor ? 'label' : 'link', label: el.dataset.cursor || '' });
     };
-    const down = () => ring.current?.classList.add('is-down');
-    const up = () => ring.current?.classList.remove('is-down');
-    const leave = () => setState('hidden');
-    const enter = () => setState('');
-
-    window.addEventListener('mousemove', move, { passive: true });
-    document.addEventListener('mouseover', over);
-    window.addEventListener('mousedown', down);
-    window.addEventListener('mouseup', up);
-    document.documentElement.addEventListener('mouseleave', leave);
-    document.documentElement.addEventListener('mouseenter', enter);
-    raf = requestAnimationFrame(loop);
+    const press = (e) => root.classList.toggle('is-pressing', e.type === 'pointerdown');
+    const leave = () => set({ mode: 'gone', label: '' });
+    document.addEventListener('pointerover', over);
+    root.addEventListener('pointerleave', leave);
+    ['pointerdown', 'pointerup', 'pointercancel'].forEach((t) => addEventListener(t, press));
     return () => {
-      cancelAnimationFrame(raf);
-      document.documentElement.classList.remove('has-cursor');
-      window.removeEventListener('mousemove', move);
-      document.removeEventListener('mouseover', over);
-      window.removeEventListener('mousedown', down);
-      window.removeEventListener('mouseup', up);
-      document.documentElement.removeEventListener('mouseleave', leave);
-      document.documentElement.removeEventListener('mouseenter', enter);
+      off();
+      root.classList.remove('has-cursor', 'is-pressing');
+      document.removeEventListener('pointerover', over);
+      root.removeEventListener('pointerleave', leave);
+      ['pointerdown', 'pointerup', 'pointercancel'].forEach((t) => removeEventListener(t, press));
     };
-  }, [enabled]);
+  }, []);
 
-  if (!enabled) return null;
+  if (!finePointer) return null;
   return (
-    <>
-      <div ref={ring} className={`cursor-ring ${state ? `is-${state}` : ''}`} aria-hidden="true">
-        <span>{label}</span>
-      </div>
-      <div ref={dot} className={`cursor-dot ${state ? `is-${state}` : ''}`} aria-hidden="true" />
-    </>
+    <div className={`cursor is-${mode || 'rest'}`} aria-hidden="true">
+      <div ref={ring} className="cursor__ring"><i /><span>{label}</span></div>
+      <div ref={mark} className="cursor__mark"><Fiducial /></div>
+    </div>
   );
 }

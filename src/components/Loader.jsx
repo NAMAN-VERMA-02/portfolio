@@ -1,60 +1,40 @@
 import { useEffect, useState } from 'react';
-import '../styles/loader.css';
+import { reduced } from '../lib/motion.js';
+import { stageReady } from '../lib/ready.js';
+import Decrypt from './Decrypt.jsx';
+import Fiducial from './Fiducial.jsx';
 
-// Intro: a counter runs 000 → 100 while the name decodes, then the screen lifts.
-// Shown once per browser tab.
+// Covers the portrait while it loads. Once per tab, home page only, and never longer than 2.6 s.
 export default function Loader() {
-  const [show] = useState(() => {
+  const [phase, setPhase] = useState(() => {
     try {
-      if (sessionStorage.getItem('nv-intro')) return false;
-      sessionStorage.setItem('nv-intro', '1');
+      if (reduced || location.pathname !== '/' || sessionStorage.getItem('nv-seen')) return 'gone';
     } catch {
-      /* storage blocked: still fine to show once */
+      return 'gone';
     }
-    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return 'on';
   });
-  const [n, setN] = useState(0);
-  const [done, setDone] = useState(!show);
-  const [gone, setGone] = useState(!show);
 
   useEffect(() => {
-    if (!show) return;
-    const start = performance.now();
-    const dur = 1300;
-    let raf = 0;
-    const tick = (t) => {
-      const p = Math.min(1, (t - start) / dur);
-      setN(Math.round((1 - Math.pow(1 - p, 3)) * 100));
-      if (p < 1) raf = requestAnimationFrame(tick);
-      else {
-        setTimeout(() => setDone(true), 150);
-        setTimeout(() => setGone(true), 1100);
-      }
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [show]);
+    if (phase !== 'on') return undefined;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    let live = true;
+    Promise.race([Promise.all([stageReady, wait(1250)]), wait(2600)]).then(async () => {
+      if (!live) return;
+      try { sessionStorage.setItem('nv-seen', '1'); } catch { /* shows again next time */ }
+      setPhase('out');
+      await wait(950);
+      setPhase('gone');
+    });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  if (gone) return null;
+  if (phase === 'gone') return null;
   return (
-    <div className={`loader ${done ? 'is-done' : ''}`} aria-hidden="true">
-      <div className="loader__top">
-        <span>Portfolio · 2026</span>
-        <span>B.Tech CS · KIET</span>
-      </div>
-      <p className="loader__name">
-        {'NAMAN VERMA'.split('').map((c, i) => (
-          <span key={i} style={{ animationDelay: `${i * 0.05}s` }}>
-            {c === ' ' ? ' ' : c}
-          </span>
-        ))}
-      </p>
-      <div className="loader__bottom">
-        <span className="loader__count">{String(n).padStart(3, '0')}</span>
-        <span className="loader__bar">
-          <i style={{ transform: `scaleX(${n / 100})` }} />
-        </span>
-      </div>
+    <div className={`loader is-${phase}`} aria-hidden="true">
+      <Fiducial />
+      <p><Decrypt text="Naman Verma" run delay={350} /></p>
     </div>
   );
 }

@@ -1,61 +1,59 @@
 import { useEffect } from 'react';
-import { RouterProvider, useRouter } from './router.jsx';
-import TopBar from './components/TopBar.jsx';
-import Footer from './components/Footer.jsx';
-import Cursor from './components/Cursor.jsx';
-import Curtain from './components/Curtain.jsx';
-import Loader from './components/Loader.jsx';
-import NotFound from './components/NotFound.jsx';
-import HomePage from './pages/HomePage.jsx';
-import WorkPage from './pages/WorkPage.jsx';
-import ProjectPage from './pages/ProjectPage.jsx';
-import CodexPage from './pages/CodexPage.jsx';
-import AboutPage from './pages/AboutPage.jsx';
-import JourneyPage from './pages/JourneyPage.jsx';
-import ContactPage from './pages/ContactPage.jsx';
+import { Link, RouterProvider, useRouter } from './router.jsx';
+import { startScroll } from './lib/motion.js';
 import { findProject } from './data/projects.js';
-import { useReveal } from './hooks/useReveal.js';
-import { useSmoothScroll } from './hooks/useSmoothScroll.js';
+import Cursor from './components/Cursor.jsx';
+import Footer from './components/Footer.jsx';
+import Loader from './components/Loader.jsx';
+import Scroller from './components/Scroller.jsx';
+import TopBar from './components/TopBar.jsx';
+import AboutPage from './pages/AboutPage.jsx';
+import CodexPage from './pages/CodexPage.jsx';
+import ContactPage from './pages/ContactPage.jsx';
+import HomePage from './pages/HomePage.jsx';
+import ProjectPage from './pages/ProjectPage.jsx';
+import WorkPage from './pages/WorkPage.jsx';
 
-function resolve(path) {
-  if (path === '/') return { el: <HomePage />, title: 'Naman Verma · CS Student & Developer' };
-  if (path === '/work') return { el: <WorkPage />, title: 'Work · Naman Verma' };
-  if (path === '/codex') return { el: <CodexPage />, title: 'CodeX 3.0 · Naman Verma' };
-  if (path === '/about') return { el: <AboutPage />, title: 'About · Naman Verma' };
-  if (path === '/journey') return { el: <JourneyPage />, title: 'Journey · Naman Verma' };
-  if (path === '/contact') return { el: <ContactPage />, title: 'Contact · Naman Verma' };
-  const m = path.match(/^\/work\/([\w-]+)$/);
-  const project = m && findProject(m[1]);
-  if (project) return { el: <ProjectPage project={project} />, title: `${project.title} · Naman Verma` };
-  return null;
+const pages = {
+  '/': [HomePage, 'Naman Verma: backend and AI tools, tested until they break'],
+  '/work': [WorkPage, 'Work, Naman Verma'],
+  '/codex': [CodexPage, 'CodeX 3.0, Naman Verma'],
+  '/about': [AboutPage, 'About, Naman Verma'],
+  '/journey': [AboutPage, 'About, Naman Verma'],
+  '/contact': [ContactPage, 'Contact, Naman Verma'],
+};
+
+function NotFound() {
+  return (
+    <section className="page wrap">
+      <div className="page__head"><h1>This page gave way</h1><p>There’s nothing at this address. The projects are still standing.</p></div>
+      <p className="row"><Link to="/work" className="btn">See the work</Link><Link to="/" className="btn btn--line">Go home</Link></p>
+    </section>
+  );
 }
 
 function Shell() {
   const { path } = useRouter();
-  const page = resolve(path);
-  useReveal(path);
-
-  useEffect(() => {
-    document.title = page ? page.title : 'Not found · Naman Verma';
-  }, [path, page]);
-
-  if (!page) return <NotFound />;
+  const project = findProject(path.match(/^\/work\/([\w-]+)$/)?.[1]);
+  const [Page, title] = project ? [ProjectPage, `${project.title}, Naman Verma`] : pages[path] || [NotFound, 'Not found, Naman Verma'];
+  useEffect(() => { document.title = title; }, [title]);
   return (
     <>
+      <a className="skip" href="#main">Skip to content</a>
       <TopBar />
-      <main key={path}>{page.el}</main>
+      <main id="main" key={path} tabIndex={-1}><Page project={project} /></main>
       <Footer />
+      <Scroller path={path} />
     </>
   );
 }
 
 export default function App() {
-  const scrollTo = useSmoothScroll();
+  useEffect(startScroll, []);
   return (
-    <RouterProvider onNavigate={scrollTo}>
+    <RouterProvider>
       <Loader />
       <Shell />
-      <Curtain />
       <Cursor />
     </RouterProvider>
   );

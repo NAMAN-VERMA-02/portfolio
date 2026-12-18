@@ -1,44 +1,8 @@
 export const journey = [
-  {
-    when: '2026',
-    title: 'CodeX 3.0 Hack Arena',
-    place: 'Hackathon',
-    text: 'Built Abhed, an accountability OS for AI agents, for the AI governance problem statement.',
-  },
-  {
-    when: '2026',
-    title: 'Meta × Scaler OpenEnv Hackathon',
-    place: 'Hackathon',
-    text: 'Built an inventory replenishment environment for reinforcement-learning agents.',
-  },
-  {
-    when: 'Nov 2025',
-    title: 'Introduction to NoSQL Databases · Spring 5 in 7 Days',
-    place: 'Infosys Springboard',
-    text: 'Two certifications in NoSQL data modelling and the Spring framework.',
-  },
-  {
-    when: '2025',
-    title: 'Smart India Hackathon preparation',
-    place: 'Team project',
-    text: 'Worked on ideation and system architecture for SIH problem statements.',
-  },
-  {
-    when: '2024 – 2028',
-    title: 'B.Tech, Computer Science',
-    place: 'KIET Group of Institutions, Ghaziabad',
-    text: 'Section C. CGPA 8.3 / 10.',
-  },
-  {
-    when: '2023',
-    title: 'Class XII, Science (CBSE)',
-    place: 'Ajmani Public School',
-    text: '',
-  },
-  {
-    when: '2021',
-    title: 'Class X (CBSE)',
-    place: 'Ajmani Public School',
-    text: '',
-  },
+  ['Dec 2026', 'First fixes merged into AtomDB and PyCI', 'Nine so far, in scientific Python libraries run by the theochem group.'],
+  ['Nov 2026', 'First fix merged into docling', 'IBM’s document conversion library. Malformed links no longer turn into broken file paths.'],
+  ['Oct 2026', 'CodeX 3.0 Hack Arena, Panipat', 'Built Abhed, which holds an AI agent’s risky actions for human approval, and demoed it on stage.'],
+  ['Apr 2026', 'Meta × Scaler OpenEnv Hackathon', 'Built a warehouse restocking environment for reinforcement-learning agents.'],
+  ['Nov 2025', 'Two Infosys Springboard certificates', 'Introduction to NoSQL Databases, and Spring 5 in 7 Days.'],
+  ['2024', 'Started B.Tech Computer Science at KIET', 'Ghaziabad, graduating in 2028.'],
 ];

@@ -1,19 +1,15 @@
-import PageHero from '../components/PageHero.jsx';
-import Projects from '../components/Projects.jsx';
-import NextPage from '../components/NextPage.jsx';
 import { projects } from '../data/projects.js';
+import Decrypt from '../components/Decrypt.jsx';
+import ProjectList from '../components/ProjectList.jsx';
 
 export default function WorkPage() {
   return (
-    <div className="page">
-      <PageHero
-        index="02 / Work"
-        kicker={`${projects.length} projects · updated daily`}
-        title="Work"
-        lead="Hackathon builds, web apps and coursework. Click any project for the full story: the problem, what I built and what I learned."
-      />
-      <Projects />
-      <NextPage to="/codex" label="CodeX 3.0" />
-    </div>
+    <section className="page wrap">
+      <div className="page__head">
+        <h1><Decrypt text="Work" /></h1>
+        <p>{projects.length} projects. Every page says what held when I tested it, and what I haven’t tested yet.</p>
+      </div>
+      <ProjectList items={projects} />
+    </section>
   );
 }

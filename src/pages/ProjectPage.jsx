@@ -1,99 +1,43 @@
-import PageHero from '../components/PageHero.jsx';
-import NextPage from '../components/NextPage.jsx';
-import GlyphText from '../components/GlyphText.jsx';
-import { Link } from '../router.jsx';
 import { projects } from '../data/projects.js';
-import '../styles/project.css';
+import { Link } from '../router.jsx';
+import Decrypt from '../components/Decrypt.jsx';
+import { demos, paint } from '../worlds/Worlds.jsx';
+
+const Points = ({ title, items }) => <section><h2>{title}</h2><ul>{items.map((b) => <li key={b}>{b}</li>)}</ul></section>;
 
 export default function ProjectPage({ project: p }) {
-  const i = projects.indexOf(p);
-  const next = projects[(i + 1) % projects.length];
-
+  const Demo = demos[p.slug];
+  const next = projects[(projects.indexOf(p) + 1) % projects.length];
   return (
-    <div className="page project">
-      <PageHero index={`Work / ${String(i + 1).padStart(2, '0')}`} kicker={p.context} title={p.title} lead={p.tagline}>
-        <dl className="project__meta" data-reveal>
+    <article className={`case world--${p.slug}`} data-tone={p.tone} style={paint(p)}>
+      <header className="case__head wrap">
+        <h1><Decrypt text={p.title} /></h1>
+        <p className="case__line">{p.line}</p>
+        <div className="case__meta">
           <div>
-            <dt className="eyebrow">When</dt>
-            <dd>{p.date}</dd>
+            <p>{p.intro}</p>
+            <div className="row">
+              {p.live && <a className="wbtn wbtn--fill" href={p.live} target="_blank" rel="noreferrer">Open it live</a>}
+              <a className={`wbtn ${p.live ? '' : 'wbtn--fill'}`} href={p.repo} target="_blank" rel="noreferrer">Code on GitHub</a>
+            </div>
           </div>
-          <div>
-            <dt className="eyebrow">Type</dt>
-            <dd>{p.tag}</dd>
-          </div>
-          <div>
-            <dt className="eyebrow">Stack</dt>
-            <dd>{p.tech.join(' · ')}</dd>
-          </div>
-          <div className="project__actions">
-            {p.repo && (
-              <a className="btn" href={p.repo} target="_blank" rel="noreferrer" data-cursor="GitHub">
-                Code ↗
-              </a>
-            )}
-            {p.live && (
-              <a className="btn btn--lime" href={p.live} target="_blank" rel="noreferrer" data-cursor={p.liveLabel ? 'Play' : 'Visit'}>
-                {p.liveLabel || 'Live site'} ↗
-              </a>
-            )}
-          </div>
-        </dl>
-      </PageHero>
-
-      <figure className={`project__cover card-fill--${p.accent}`} data-reveal="wipe">
-        {p.image ? (
-          <img src={p.image} alt={`${p.title} at ${p.context}`} />
-        ) : (
-          <div className="project__cover-type" aria-hidden="true">
-            <span>{p.title}</span>
-            <code>{`{ ${p.tech.slice(0, 3).join(', ')} }`}</code>
-          </div>
-        )}
-      </figure>
-
-      <section className="container project__body">
-        <div className="project__block" data-reveal>
-          <h2 className="eyebrow">01 / The problem</h2>
-          <p className="project__big">{p.problem}</p>
+          <dl>
+            <div><dt>Kind</dt><dd>{p.kind}</dd></div>
+            <div><dt>Date</dt><dd>{p.date}</dd></div>
+            <div><dt>Made with</dt><dd>{p.tech.join(', ')}</dd></div>
+          </dl>
         </div>
-
-        <div className="project__block" data-reveal>
-          <h2 className="eyebrow">02 / What I built</h2>
-          <ol className="project__list">
-            {p.built.map((b, k) => (
-              <li key={k} data-reveal style={{ transitionDelay: `${k * 60}ms` }}>
-                <span className="project__list-num">{String(k + 1).padStart(2, '0')}</span>
-                <span>{b}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        {p.gallery && (
-          <div className="project__gallery">
-            {p.gallery.map((g) => (
-              <figure key={g.src} data-reveal="wipe">
-                <img src={g.src} alt={g.caption} loading="lazy" />
-                <figcaption className="eyebrow">{g.caption}</figcaption>
-              </figure>
-            ))}
-          </div>
-        )}
-
-        <div className="project__block" data-reveal>
-          <h2 className="eyebrow">03 / What I learned</h2>
-          <p className="project__big">{p.learned}</p>
-        </div>
-
-        {p.slug === 'abhed' && (
-          <Link to="/codex" label="CodeX 3.0" className="project__aside" data-cursor="Read" data-reveal>
-            <span className="eyebrow">The event</span>
-            <GlyphText text="Read the CodeX 3.0 story →" hover />
-          </Link>
-        )}
-      </section>
-
-      <NextPage to={`/work/${next.slug}`} label={next.title} kicker="Next project" />
-    </div>
+      </header>
+      <div className="case__demo wrap">{Demo ? <Demo /> : <img src={p.image} alt={p.slug === 'abhed' ? 'Naman on the CodeX 3.0 stage, where Abhed was shown' : `${p.title} running`} />}</div>
+      <div className="case__body wrap">
+        <section><h2>The problem</h2><p>{p.why}</p></section>
+        <Points title="What I built" items={p.built} />
+        <Points title="What held" items={p.held} />
+        <Points title="Not tested or not there yet" items={p.open} />
+      </div>
+      <Link to={`/work/${next.slug}`} className="case__next" style={paint(next)}>
+        <span className="wrap"><span>Next project</span><Decrypt text={next.title} hover /></span>
+      </Link>
+    </article>
   );
 }

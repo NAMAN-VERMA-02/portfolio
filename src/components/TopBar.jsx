@@ -1,69 +1,90 @@
 import { useEffect, useRef, useState } from 'react';
-import { useClock } from '../hooks/useClock.js';
 import { Link, useRouter } from '../router.jsx';
-import Menu from './Menu.jsx';
-import '../styles/topbar.css';
+import { lockScroll, onFrame } from '../lib/motion.js';
+import { toggleTheme, useLight } from '../lib/theme.js';
+import { profile } from '../data/profile.js';
+import Decrypt from './Decrypt.jsx';
+import Fiducial from './Fiducial.jsx';
+
+const links = [
+  { to: '/work', label: 'Work' },
+  { to: '/about', label: 'About' },
+  { to: '/codex', label: 'CodeX 3.0' },
+  { to: '/contact', label: 'Contact' },
+];
 
 export default function TopBar() {
-  const { date, time } = useClock();
   const { path } = useRouter();
-  const [open, setOpen] = useState(false);
+  const light = useLight();
   const bar = useRef(null);
+  const [open, setOpen] = useState(false);
+  const menuBtn = useRef(null);
 
-  // scroll progress line under the bar
+  // Project sections bring their own colours, so the bar takes its ink from whatever is under it.
   useEffect(() => {
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const max = document.documentElement.scrollHeight - innerHeight;
-      if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    let wait = 0;
+    return onFrame((t) => {
+      if (t < wait) return;
+      wait = t + 0.1;
+      let under = null;
+      document.querySelectorAll('[data-tone]').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top <= 34 && r.bottom > 34) under = el;
+      });
+      const tone = under?.dataset.tone || '';
+      if (!bar.current || (bar.current.dataset.on === tone && bar.current.under === under)) return;
+      bar.current.dataset.on = tone;
+      bar.current.under = under;
+      bar.current.style.setProperty('--under', tone === 'hero' ? 'transparent' : (under && getComputedStyle(under).getPropertyValue('--top')) || 'var(--bg)');
+    });
   }, [path]);
 
   useEffect(() => setOpen(false), [path]);
-
   useEffect(() => {
-    document.documentElement.classList.toggle('menu-open', open);
+    lockScroll(open);
+    if (!open) return undefined;
+    const key = (e) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      menuBtn.current?.focus();
+    };
+    addEventListener('keydown', key);
+    return () => removeEventListener('keydown', key);
   }, [open]);
 
   return (
-    <>
-      <header className="topbar">
-        <div className="topbar__clock" aria-label={`Local time in India: ${date}, ${time}`}>
-          <span>{date}</span>
-          <span>
-            {time} IST <i className="topbar__live" />
-          </span>
-        </div>
-        <Link className="topbar__mark" to="/" label="Home" aria-label="Naman Verma, home">
-          Naman Verma
-        </Link>
-        <div className="topbar__actions">
-          <button
-            type="button"
-            className={`topbar__menu ${open ? 'is-open' : ''}`}
-            aria-expanded={open}
-            onClick={() => setOpen((o) => !o)}
-          >
-            <span className="topbar__menu-lines" aria-hidden="true">
-              <i />
-              <i />
-            </span>
-            <span className="topbar__menu-text">{open ? 'Close' : 'Menu'}</span>
-          </button>
-          <Link className="btn btn--lime topbar__cta" to="/contact" label="Contact">
-            Contact
-          </Link>
-        </div>
-        <span className="topbar__progress" ref={bar} aria-hidden="true" />
-      </header>
-      <Menu open={open} onClose={() => setOpen(false)} />
-    </>
+    <header ref={bar} className={`bar ${open ? 'is-open' : ''}`}>
+      <Link to="/" className="bar__home" aria-label="Naman Verma, home">
+        <Fiducial />
+        <Decrypt text="Naman Verma" hover />
+      </Link>
+      <nav className="bar__nav" aria-label="Main">
+        {links.map((l) => (
+          <Link key={l.to} to={l.to} aria-current={path.startsWith(l.to) ? 'page' : undefined}><Decrypt text={l.label} hover /></Link>
+        ))}
+        <a href={profile.cv} target="_blank" rel="noreferrer"><Decrypt text="Résumé" hover /></a>
+      </nav>
+      <button
+        className="bar__theme"
+        type="button"
+        aria-label={light ? 'Switch to dark theme' : 'Switch to light theme'}
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          toggleTheme(r.left + r.width / 2, r.top + r.height / 2);
+        }}
+      >
+        <span>{light ? 'Light' : 'Dark'}</span>
+        <i className={light ? 'is-turned' : ''}><Fiducial /></i>
+      </button>
+      <button ref={menuBtn} className="bar__menu" type="button" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
+        {open ? 'Close' : 'Menu'}
+      </button>
+      <div id="menu" className="menu" inert={open ? undefined : ''}>
+        {[{ to: '/', label: 'Home' }, ...links].map((l) => (
+          <Link key={l.to} to={l.to} onClick={() => setOpen(false)}><Decrypt text={l.label} run={open} /></Link>
+        ))}
+        <a href={profile.cv} target="_blank" rel="noreferrer"><Decrypt text="Résumé" run={open} /></a>
+      </div>
+    </header>
   );
 }

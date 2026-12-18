@@ -1,81 +1,48 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { scrollTo } from './lib/motion.js';
+import { sweep } from './lib/theme.js';
 
-// A tiny router: history API + a curtain transition between pages.
-// phase: 'idle' → 'cover' (curtain closes) → 'reveal' (new page, curtain opens) → 'idle'
+// A tiny router: history API plus the same rotating sweep the theme switch uses.
 const RouterContext = createContext(null);
+const normalize = (p) => p.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
 
-const COVER_MS = 520;
-const REVEAL_MS = 650;
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export function RouterProvider({ children }) {
+  const [path, setPath] = useState(() => normalize(location.pathname));
 
-export function RouterProvider({ children, onNavigate }) {
-  const [path, setPath] = useState(() => normalize(window.location.pathname));
-  const [phase, setPhase] = useState('idle');
-  const [target, setTarget] = useState('');
-  const busy = useRef(false);
-
-  const go = useCallback(
-    (to, label = '') => {
-      const [pathname, hash] = to.split('#');
-      const next = normalize(pathname || path);
-      if (next === path) {
-        if (hash) document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
-        else onNavigate?.(0);
-        return;
-      }
-      if (busy.current) return;
-      busy.current = true;
-
-      const swap = () => {
-        window.history.pushState({}, '', to);
-        setPath(next);
-        onNavigate?.(hash ? document.getElementById(hash) : 0, true);
-      };
-
-      if (reduced()) {
-        swap();
-        busy.current = false;
-        return;
-      }
-      setTarget(label);
-      setPhase('cover');
-      setTimeout(() => {
-        swap();
-        setPhase('reveal');
-        setTimeout(() => {
-          setPhase('idle');
-          busy.current = false;
-          if (hash) document.getElementById(hash)?.scrollIntoView();
-        }, REVEAL_MS);
-      }, COVER_MS);
-    },
-    [path, onNavigate]
-  );
+  const go = useCallback((to, x, y) => {
+    const [pathname, hash] = to.split('#');
+    const next = pathname ? normalize(pathname) : normalize(location.pathname);
+    const land = () => (hash ? document.getElementById(hash) : 0);
+    if (next === normalize(location.pathname)) {
+      scrollTo(land() ?? 0);
+      return;
+    }
+    sweep(() => {
+      history.pushState({}, '', to);
+      flushSync(() => setPath(next));
+      scrollTo(land() ?? 0, true);
+    }, x, y).then(() => document.querySelector('main')?.focus({ preventScroll: true }));
+  }, []);
 
   useEffect(() => {
     const onPop = () => {
-      setPath(normalize(window.location.pathname));
-      onNavigate?.(0, true);
+      flushSync(() => setPath(normalize(location.pathname)));
+      scrollTo(0, true);
     };
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
-  }, [onNavigate]);
+    addEventListener('popstate', onPop);
+    return () => removeEventListener('popstate', onPop);
+  }, []);
 
-  return <RouterContext.Provider value={{ path, phase, target, go }}>{children}</RouterContext.Provider>;
+  return <RouterContext.Provider value={{ path, go }}>{children}</RouterContext.Provider>;
 }
 
 export const useRouter = () => useContext(RouterContext);
 
-export function Link({ to, label, children, onClick, ...rest }) {
+export function Link({ to, children, onClick, ...rest }) {
   const { go } = useRouter();
-  const external = /^(https?:|mailto:)/.test(to);
-  if (external) {
-    return (
-      <a href={to} target={to.startsWith('http') ? '_blank' : undefined} rel="noreferrer" {...rest}>
-        {children}
-      </a>
-    );
-  }
+  if (/^(https?:|mailto:)/.test(to) || rest.download !== undefined)
+    return <a href={to} target={to.startsWith('http') ? '_blank' : undefined} rel="noreferrer" {...rest}>{children}</a>;
   return (
     <a
       href={to}
@@ -83,16 +50,11 @@ export function Link({ to, label, children, onClick, ...rest }) {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();
         onClick?.(e);
-        go(to, label ?? (typeof children === 'string' ? children : ''));
+        go(to, e.clientX || innerWidth / 2, e.clientY || innerHeight / 2);
       }}
       {...rest}
     >
       {children}
     </a>
   );
-}
-
-function normalize(p) {
-  const s = p.replace(/\/index\.html$/, '').replace(/\/+$/, '');
-  return s === '' ? '/' : s;
 }
