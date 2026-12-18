@@ -52,7 +52,7 @@ export default function Cursor() {
   return (
     <div className={`cursor is-${mode || 'rest'}`} aria-hidden="true">
       <div ref={ring} className="cursor__ring"><i /><span>{label}</span></div>
-      <div ref={mark} className="cursor__mark"><Fiducial /></div>
+      <div ref={mark} className="cursor__mark"><Fiducial solid /></div>
     </div>
   );
 }

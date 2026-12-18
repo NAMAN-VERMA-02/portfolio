@@ -1,29 +1,46 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { reduced } from '../lib/motion.js';
-import { stageReady } from '../lib/ready.js';
+import { setIntro, stageReady } from '../lib/ready.js';
 import Decrypt from './Decrypt.jsx';
-import Fiducial from './Fiducial.jsx';
+import Wheel from './Wheel.jsx';
 
-// Covers the portrait while it loads. Once per tab, home page only, and never longer than 2.6 s.
+// Covers the page while the portrait loads, then its wheel rolls to the edge and becomes the scroller.
+// Once per tab, home page only, never longer than 3 s.
+function first() {
+  try {
+    return !(reduced || location.pathname !== '/' || sessionStorage.getItem('nv-seen'));
+  } catch {
+    return false;
+  }
+}
+
 export default function Loader() {
+  const wheel = useRef(null);
   const [phase, setPhase] = useState(() => {
-    try {
-      if (reduced || location.pathname !== '/' || sessionStorage.getItem('nv-seen')) return 'gone';
-    } catch {
-      return 'gone';
-    }
-    return 'on';
+    const on = first();
+    setIntro(on);
+    document.documentElement.classList.toggle('is-intro', on);
+    return on ? 'on' : 'gone';
   });
 
   useEffect(() => {
     if (phase !== 'on') return undefined;
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     let live = true;
-    Promise.race([Promise.all([stageReady, wait(1250)]), wait(2600)]).then(async () => {
+    Promise.race([Promise.all([stageReady, wait(1300)]), wait(3000)]).then(async () => {
       if (!live) return;
       try { sessionStorage.setItem('nv-seen', '1'); } catch { /* shows again next time */ }
+      const dock = document.querySelector('.roller').getBoundingClientRect();
+      const now = wheel.current.getBoundingClientRect();
+      const x = dock.left + dock.width / 2 - now.left - now.width / 2, y = dock.top + dock.height / 2 - now.top - now.height / 2;
+      wheel.current.animate(
+        [{ transform: 'none' }, { transform: `translate(${x}px, ${y}px) scale(${dock.width / now.width}) rotate(${(x / (now.width / 2)) * 57.3}deg)` }],
+        { duration: 1150, easing: 'cubic-bezier(.6, 0, .15, 1)', fill: 'forwards' },
+      );
       setPhase('out');
-      await wait(950);
+      setIntro(false);
+      await wait(1170);
+      document.documentElement.classList.remove('is-intro');
       setPhase('gone');
     });
     return () => { live = false; };
@@ -33,8 +50,9 @@ export default function Loader() {
   if (phase === 'gone') return null;
   return (
     <div className={`loader is-${phase}`} aria-hidden="true">
-      <Fiducial />
-      <p><Decrypt text="Naman Verma" run delay={350} /></p>
+      <div className="loader__cover" />
+      <p><Decrypt text="Naman Verma" run delay={300} /></p>
+      <div ref={wheel} className="loader__wheel"><Wheel /></div>
     </div>
   );
 }

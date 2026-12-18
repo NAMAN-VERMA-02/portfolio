@@ -13,7 +13,7 @@ export default function ProjectList({ items }) {
     if (!finePointer) return undefined;
     const p = { x: pointer.x, y: pointer.y, r: 0 };
     return onFrame((_, dt) => {
-      if (!peek.current) return;
+      if (!peek.current?.classList.contains('is-on')) { p.x = pointer.x; p.y = pointer.y; return; }
       const ox = p.x;
       p.x = damp(p.x, pointer.x, reduced ? 60 : 8, dt);
       p.y = damp(p.y, pointer.y, reduced ? 60 : 8, dt);
@@ -29,7 +29,7 @@ export default function ProjectList({ items }) {
         {items.map((p) => (
           <li key={p.slug} style={paint(p)} onPointerEnter={() => setOn(p)}>
             <Link to={`/work/${p.slug}`}>
-              <Decrypt as="h3" text={p.title} hover />
+              <Decrypt as="h3" text={p.title} />
               <p>{p.line}</p>
               <span>{p.kind}</span>
             </Link>

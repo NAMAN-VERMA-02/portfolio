@@ -36,7 +36,7 @@ export default function ProjectPage({ project: p }) {
         <Points title="Not tested or not there yet" items={p.open} />
       </div>
       <Link to={`/work/${next.slug}`} className="case__next" style={paint(next)}>
-        <span className="wrap"><span>Next project</span><Decrypt text={next.title} hover /></span>
+        <span className="wrap"><span>Next project</span><Decrypt text={next.title} /></span>
       </Link>
     </article>
   );

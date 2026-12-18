@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fetchMerged, merged as known } from '../data/openSource.js';
+import { fixesInHindi } from '../data/hindi.js';
 import Decrypt from './Decrypt.jsx';
 
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -19,7 +20,7 @@ export default function OpenSource() {
   return (
     <section className="oss wrap" id="open-source" data-section="Open source">
       <div className="oss__head">
-        <h2><Decrypt text={`${words[list.length] || list.length} fixes merged into other people’s projects`} /></h2>
+        <h2><Decrypt text={`${words[list.length] || list.length} fixes merged into other people’s projects`} hi={fixesInHindi(list.length)} /></h2>
         <p>Each one was reviewed and merged by that project’s own maintainers. Pull requests to friends’ and teammates’ repositories aren’t counted.</p>
       </div>
       <div className="oss__list">

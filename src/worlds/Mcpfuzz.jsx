@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 // Same server, two builds. Findings and counts from the project's own passive scans.
 export default function Mcpfuzz() {
-  const [x, setX] = useState(52);
+  const [x, setX] = useState(51);
   const drag = (e) => {
     if (e.type === 'pointermove' && !e.buttons) return;
     const r = e.currentTarget.getBoundingClientRect();

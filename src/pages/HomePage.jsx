@@ -4,6 +4,7 @@ import Decrypt from '../components/Decrypt.jsx';
 import Hero from '../components/Hero.jsx';
 import Filmstrip from '../components/Filmstrip.jsx';
 import OpenSource from '../components/OpenSource.jsx';
+import Press from '../components/Press.jsx';
 import ProjectList from '../components/ProjectList.jsx';
 import ContactCta from '../components/ContactCta.jsx';
 import Worlds from '../worlds/Worlds.jsx';
@@ -12,10 +13,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <section id="work" className="intro wrap" data-section="Work">
-        <h2><Decrypt text="Seven projects you can try right here" /></h2>
-        <p>The figures in each demo come from a real run of that project. Press things.</p>
-      </section>
+      <Press />
       <Worlds />
       <section className="more wrap" data-section="More work">
         <h2><Decrypt text="More work" /></h2>

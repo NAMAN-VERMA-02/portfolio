@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useRouter } from '../router.jsx';
-import { lockScroll, onFrame } from '../lib/motion.js';
+import { lockScroll, onFrame, view } from '../lib/motion.js';
+import { sectionAt } from '../lib/sections.js';
 import { toggleTheme, useLight } from '../lib/theme.js';
 import { profile } from '../data/profile.js';
 import Decrypt from './Decrypt.jsx';
@@ -22,20 +23,14 @@ export default function TopBar() {
 
   // Project sections bring their own colours, so the bar takes its ink from whatever is under it.
   useEffect(() => {
-    let wait = 0;
-    return onFrame((t) => {
-      if (t < wait) return;
-      wait = t + 0.1;
-      let under = null;
-      document.querySelectorAll('[data-tone]').forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.top <= 34 && r.bottom > 34) under = el;
-      });
-      const tone = under?.dataset.tone || '';
-      if (!bar.current || (bar.current.dataset.on === tone && bar.current.under === under)) return;
+    let was;
+    return onFrame(() => {
+      const under = sectionAt(view.y + 34);
+      if (was === under?.el || !bar.current) return;
+      was = under?.el;
+      const tone = under?.tone || '';
       bar.current.dataset.on = tone;
-      bar.current.under = under;
-      bar.current.style.setProperty('--under', tone === 'hero' ? 'transparent' : (under && getComputedStyle(under).getPropertyValue('--top')) || 'var(--bg)');
+      bar.current.style.setProperty('--under', tone === 'hero' ? 'transparent' : (under && getComputedStyle(under.el).getPropertyValue('--top')) || 'var(--bg)');
     });
   }, [path]);
 
@@ -56,13 +51,13 @@ export default function TopBar() {
     <header ref={bar} className={`bar ${open ? 'is-open' : ''}`}>
       <Link to="/" className="bar__home" aria-label="Naman Verma, home">
         <Fiducial />
-        <Decrypt text="Naman Verma" hover />
+        <Decrypt text="Naman Verma" />
       </Link>
       <nav className="bar__nav" aria-label="Main">
         {links.map((l) => (
-          <Link key={l.to} to={l.to} aria-current={path.startsWith(l.to) ? 'page' : undefined}><Decrypt text={l.label} hover /></Link>
+          <Link key={l.to} to={l.to} aria-current={path.startsWith(l.to) ? 'page' : undefined}><Decrypt text={l.label} /></Link>
         ))}
-        <a href={profile.cv} target="_blank" rel="noreferrer"><Decrypt text="Résumé" hover /></a>
+        <a href={profile.cv} target="_blank" rel="noreferrer"><Decrypt text="Résumé" /></a>
       </nav>
       <button
         className="bar__theme"

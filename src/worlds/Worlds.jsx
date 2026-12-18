@@ -1,4 +1,7 @@
+import { useEffect, useRef } from 'react';
 import { Link } from '../router.jsx';
+import { clamp, onFrame, reduced, view } from '../lib/motion.js';
+import { sectionOf } from '../lib/sections.js';
 import { projects } from '../data/projects.js';
 import Decrypt from '../components/Decrypt.jsx';
 import Wirecheck from './Wirecheck.jsx';
@@ -14,8 +17,29 @@ export const demos = { wirecheck: Wirecheck, capproof: Capproof, tokentax: Token
 export const paint = (p) => ({ '--paper': p.paper, '--ink': p.ink, '--accent': p.accent });
 
 export default function Worlds() {
+  const stack = useRef(null);
+
+  // As the next project slides over, the one underneath sinks back.
+  useEffect(() => {
+    if (reduced) return undefined;
+    const worlds = [...stack.current.children];
+    const was = worlds.map(() => 0);
+    return onFrame(() => {
+      const y = view.y, H = innerHeight;
+      if (innerWidth < 1000 || H < 720) return;
+      worlds.forEach((w, i) => {
+        const next = sectionOf(worlds[i + 1]);
+        const k = next ? Math.round(clamp((y + H - next.top) / H) * 200) / 200 : 0;
+        if (k === was[i]) return;
+        was[i] = k;
+        w.firstChild.style.transform = k ? `scale(${1 - k * 0.1}) translateY(${k * -5}%)` : '';
+        w.firstChild.style.opacity = 1 - k * 0.75;
+      });
+    });
+  }, []);
+
   // the wrapper ends the sticky stack, so the last project scrolls away with it
-  return <div className="worlds">{projects.filter((p) => p.world).map((p) => {
+  return <div className="worlds" id="work" ref={stack}>{projects.filter((p) => p.world).map((p) => {
     const Demo = demos[p.slug];
     return (
       <article key={p.slug} className={`world world--${p.slug}`} data-section={p.title} data-tone={p.tone} style={paint(p)}>

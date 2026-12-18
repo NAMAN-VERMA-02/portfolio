@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
 import { Link, RouterProvider, useRouter } from './router.jsx';
 import { startScroll } from './lib/motion.js';
+import { watchSections } from './lib/sections.js';
 import { findProject } from './data/projects.js';
 import Cursor from './components/Cursor.jsx';
 import Footer from './components/Footer.jsx';
 import Loader from './components/Loader.jsx';
-import Scroller from './components/Scroller.jsx';
+import Roller from './components/Roller.jsx';
 import TopBar from './components/TopBar.jsx';
 import AboutPage from './pages/AboutPage.jsx';
 import CodexPage from './pages/CodexPage.jsx';
@@ -37,13 +38,13 @@ function Shell() {
   const project = findProject(path.match(/^\/work\/([\w-]+)$/)?.[1]);
   const [Page, title] = project ? [ProjectPage, `${project.title}, Naman Verma`] : pages[path] || [NotFound, 'Not found, Naman Verma'];
   useEffect(() => { document.title = title; }, [title]);
+  useEffect(watchSections, [path]);
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
       <TopBar />
       <main id="main" key={path} tabIndex={-1}><Page project={project} /></main>
       <Footer />
-      <Scroller path={path} />
     </>
   );
 }
@@ -54,6 +55,7 @@ export default function App() {
     <RouterProvider>
       <Loader />
       <Shell />
+      <Roller />
       <Cursor />
     </RouterProvider>
   );

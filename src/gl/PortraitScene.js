@@ -1,6 +1,6 @@
 import {
-  BufferAttribute, BufferGeometry, Color, LinearSRGBColorSpace, Mesh, PerspectiveCamera, PlaneGeometry, Points, Scene,
-  ShaderMaterial, Texture, TextureLoader, Vector2, Vector3, Vector4, WebGLRenderer, NoColorSpace, LinearFilter,
+  BufferAttribute, BufferGeometry, Color, DataTexture, LinearSRGBColorSpace, Mesh, PerspectiveCamera, PlaneGeometry, Points, Scene,
+  ShaderMaterial, Texture, TextureLoader, Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget, NoColorSpace, LinearFilter,
 } from 'three';
 import { common } from './glsl.js';
 
@@ -35,16 +35,22 @@ void main(){
   float lobe = .45 + .55 * c.y * c.y / (r * r + .006);
   n += uCur.z * lobe * .05 / (r + .07);
   // bright where the stress is, quiet where the words are
-  vec3 i = fringe(n) * smoothstep(.12, .95, n) * .86;
-  i = mix(vec3(dot(i, vec3(.3, .5, .2))), i, .82);
+  vec3 i = fringe(n);
+  float k = smoothstep(.08, 1.05, n);
   float body = mix(within(uMapA, uA), within(uMapB, uB), smoothstep(.35, .65, uMix));
   // the glow ends where the portrait does, wherever that is on the screen
   float knee = mix((vP.y - uA.y) / uA.z, (vP.y - uB.y) / uB.z, smoothstep(.35, .65, uMix));
-  i *= smoothstep(-.04, .42, knee) * (1. - body * (1. - max(uBreak, smoothstep(0., .6, uHold))));
-  vec3 dark = uBgDark + i * (1. - uBgDark) * .82;
-  vec3 light = uBgLight * (1. - i * .62);
-  gl_FragColor = vec4(mix(dark, light, uLight) + (hash(gl_FragCoord.xy) - .5) / 160., 1.);
+  k *= (1. - uBreak * .7) * mix(.4, 1., smoothstep(.5, uAspect < .85 ? .2 : .34, vP.y)); // quiet behind the links
+  k *= smoothstep(-.04, .42, knee) * (1. - body * (1. - max(uBreak, smoothstep(0., .6, uHold))));
+  vec3 dark = mix(uBgDark, i, k * .86);
+  vec3 light = mix(uBgLight, mix(i, vec3(1.), .12), k * .8);
+  gl_FragColor = vec4(mix(dark, light, uLight), 1.);
 }`;
+// the glow is soft, so it is drawn small and stretched; fine noise hides the steps
+const stretchFrag = common + /* glsl */ `
+uniform sampler2D uGlow; varying vec2 vP;
+void main(){ gl_FragColor = vec4(texture2D(uGlow, vP / vec2(uAspect, 1.) + .5).rgb + (hash(gl_FragCoord.xy) - .5) / 90., 1.); }`;
+const coverVert = 'uniform float uAspect; varying vec2 vP; void main(){ vP = position.xy * vec2(uAspect, 1.) * .5; gl_Position = vec4(position.xy, 0., 1.); }';
 
 const planeVert = common + /* glsl */ `
 uniform sampler2D uMap; uniform vec4 uP;
@@ -54,11 +60,11 @@ void main(){
   gl_Position = projectionMatrix * viewMatrix * vec4(place(uv, texture2D(uMap, mapUv(uv)).r, uP), 1.);
 }`;
 const planeFrag = common + /* glsl */ `
-uniform sampler2D uTex, uMap; uniform float uShow;
+uniform sampler2D uTex, uMap, uGrit; uniform float uShow;
 varying vec2 vUv;
 void main(){
   vec4 t = texture2D(uTex, vUv);
-  float f = brokenAt(vUv);
+  float f = uBreak + uHold > .004 ? broken(vUv, texture2D(uGrit, vUv).r) : 0.;
   float in_ = texture2D(uMap, mapUv(vUv)).b;
   vec2 d = (vUv - uHit) * vec2(.8, 1.); float r = length(d);
   float s = uHold * exp(-r * r / .09);
@@ -72,11 +78,13 @@ void main(){
 }`;
 
 const grainVert = common + /* glsl */ `
-uniform sampler2D uTexA, uTexB, uMapA, uMapB; uniform float uRows;
+uniform sampler2D uTexA, uTexB, uMapA, uMapB; uniform float uRows, uGrow;
+attribute float grain;
 varying vec4 vCol; varying float vF, vN;
 void main(){
   vec2 uv = position.xy; float seed = position.z; float s2 = fract(seed * 91.7);
-  float f = brokenAt(uv);
+  float f = broken(uv, grain);
+  if (f < .01) { gl_Position = vec4(2., 2., 2., 1.); gl_PointSize = 0.; return; }
   float m = smoothstep(0., 1., uMix * 1.7 - s2 * .7);
   vec4 ca = texture2D(uTexA, uv), cb = texture2D(uTexB, uv);
   vec4 c = mix(ca, cb, m);
@@ -98,9 +106,9 @@ void main(){
   vec4 mv = viewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * mv;
   float size = mix(uA.z, uB.z, m) * uPx / uRows;
-  gl_PointSize = max(1., size * (1.22 - g * .35 + amp * 2.6 * s2 * s2 * s2) * 3. / -mv.z);
-  float a = smoothstep(.25, .6, c.a) * smoothstep(.01, .06, f) * foot(uv.y) * (1. - g * .35 * s2);
-  vCol = vec4(c.rgb, a); vF = f; vN = .5 + 1.5 * vnoise(p.xy * 1.5 + vec2(uTime * .06, 3.)) + 1.1 * length(p.xy - uA.xy - vec2(0., .6)) + (seed - .5) * .22;
+  gl_PointSize = max(1., uGrow * size * (1.3 - g * .1 + amp * 3.4 * s2 * s2 * s2) * 3. / -mv.z);
+  float a = smoothstep(.25, .6, c.a) * smoothstep(.01, .06, f) * foot(uv.y) * (1. - g * .45 * s2) * mix(.18, 1., smoothstep(.5, .39, p.y)); // thin out behind the links
+  vCol = vec4(c.rgb, a); vF = f; vN = .95 + p.x / uAspect * 1.15 + .62 * (vnoise(p.xy * 1.3 + vec2(uTime * .06, 3.)) - .5) + (seed - .5) * .2; // warm on the left, cool on the right
   if (a < .01) gl_Position = vec4(2., 2., 2., 1.);
 }`;
 const grainFrag = common + /* glsl */ `
@@ -108,14 +116,31 @@ varying vec4 vCol; varying float vF, vN;
 void main(){
   vec2 d = gl_PointCoord - .5;
   if (vF > .12 && dot(d, d) > .25) discard;
-  vec3 fr = fringe(vN);
-  gl_FragColor = vec4(mix(vCol.rgb, mix(fr, fr * .78, uLight), clamp(vF * 1.1, 0., .8)), vCol.a);
+  vec3 fr = fringe(vN) * .9 + .06;
+  gl_FragColor = vec4(mix(vCol.rgb, mix(fr, fr * .84, uLight), clamp(vF * 1.1, 0., .8)), vCol.a);
 }`;
+
+// Patchy noise that decides which part lets go first. The photo and the grains must agree on it, so it is made once here.
+const val = (x, y) => { const i = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return i - Math.floor(i); };
+const noise = (x, y) => {
+  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+  return (val(ix, iy) * (1 - sx) + val(ix + 1, iy) * sx) * (1 - sy) + (val(ix, iy + 1) * (1 - sx) + val(ix + 1, iy + 1) * sx) * sy;
+};
+const grit = (x, y) => noise(x * 5 + 3, y * 6 + 3) * 0.65 + noise(x * 24, y * 24) * 0.35;
+function gritTexture(w = 144, h = 180) {
+  const d = new Uint8Array(w * h * 4);
+  for (let i = 0; i < w * h; i++) d.fill(grit(((i % w) + 0.5) / w, (Math.floor(i / w) + 0.5) / h) * 255, i * 4, i * 4 + 4);
+  const t = new DataTexture(d, w, h);
+  t.minFilter = t.magFilter = LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
 
 export const FOV = (2 * Math.atan(0.5 / 3) * 180) / Math.PI; // 1 world unit = 1 viewport height at z = 0
 
 export class PortraitScene {
-  constructor(canvas, { rows = 360, dpr = 1.75 } = {}) {
+  constructor(canvas, cells, { rows = 360, dpr = 1.5 } = {}) {
     const r = (this.renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' }));
     r.outputColorSpace = LinearSRGBColorSpace; // the photos are already display colours
     this.maxDpr = dpr;
@@ -125,36 +150,33 @@ export class PortraitScene {
     const blank = new Texture();
     const u = (this.u = {
       uTime: { value: 0 }, uBreak: { value: 0 }, uMix: { value: 0 }, uHold: { value: 0 }, uHover: { value: 0 },
-      uLight: { value: 0 }, uAspect: { value: 1 }, uPx: { value: 900 }, uRows: { value: rows },
+      uLight: { value: 0 }, uAspect: { value: 1 }, uPx: { value: 900 }, uRows: { value: rows }, uGrow: { value: 1 },
       uHit: { value: new Vector2(0.5, 0.7) }, uRot: { value: new Vector2() }, uCur: { value: new Vector3(0, 0, 0) },
       uA: { value: new Vector4(0, -0.5, 1, 0) }, uB: { value: new Vector4(0, -0.5, 1, 0) },
       uTexA: { value: blank }, uTexB: { value: blank }, uMapA: { value: blank }, uMapB: { value: blank },
       uBgDark: { value: new Color(0x0a0910).convertLinearToSRGB() }, uBgLight: { value: new Color(0xefeef2).convertLinearToSRGB() },
     });
-    const back = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
-      uniforms: u, depthTest: false, depthWrite: false, fragmentShader: backdropFrag,
-      vertexShader: 'uniform float uAspect; varying vec2 vP; void main(){ vP = position.xy * vec2(uAspect, 1.) * .5; gl_Position = vec4(position.xy, 0., 1.); }',
-    }));
+    // glow pass
+    this.glow = new WebGLRenderTarget(2, 2, { depthBuffer: false });
+    this.glow.texture.colorSpace = NoColorSpace;
+    this.glowScene = new Scene();
+    const quad = new PlaneGeometry(2, 2);
+    const source = new Mesh(quad, new ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: coverVert, fragmentShader: backdropFrag }));
+    source.frustumCulled = false;
+    this.glowScene.add(source);
+    const back = new Mesh(quad, new ShaderMaterial({ uniforms: { ...u, uGlow: { value: this.glow.texture } }, depthTest: false, depthWrite: false, vertexShader: coverVert, fragmentShader: stretchFrag }));
     back.renderOrder = 0;
-    const sheet = new PlaneGeometry(1, 1, 80, 100);
+    const sheet = new PlaneGeometry(1, 1, 40, 50);
+    this.grit = { value: gritTexture() };
     this.planes = ['A', 'B'].map((k) => {
       const m = new Mesh(sheet, new ShaderMaterial({
-        uniforms: { ...u, uTex: u[`uTex${k}`], uMap: u[`uMap${k}`], uP: u[`u${k}`], uShow: { value: 1 } },
+        uniforms: { ...u, uTex: u[`uTex${k}`], uMap: u[`uMap${k}`], uP: u[`u${k}`], uGrit: this.grit, uShow: { value: 1 } },
         vertexShader: planeVert, fragmentShader: planeFrag, transparent: true, depthTest: false, depthWrite: false,
       }));
       m.renderOrder = 1;
       return m;
     });
-    const cols = Math.round(rows * 0.8);
-    const pos = new Float32Array(rows * cols * 3);
-    for (let y = 0, i = 0; y < rows; y++)
-      for (let x = 0; x < cols; x++) {
-        pos[i++] = (x + 0.5) / cols;
-        pos[i++] = (y + 0.5) / rows;
-        pos[i++] = Math.random();
-      }
-    const g = new BufferGeometry();
-    g.setAttribute('position', new BufferAttribute(pos, 3));
+    const g = this.grainGeometry(rows, cells);
     this.grains = new Points(g, new ShaderMaterial({
       uniforms: u, vertexShader: grainVert, fragmentShader: grainFrag, transparent: true, depthTest: false, depthWrite: false,
     }));
@@ -164,6 +186,49 @@ export class PortraitScene {
       this.scene.add(o);
     }
     this.cache = new Map();
+  }
+
+  // One grain per cell a portrait can use, in random order, so drawing fewer of them still covers everything.
+  grainGeometry(rows, cells) {
+    const cols = Math.round(rows * 0.8);
+    const list = [];
+    for (let y = 0; y < rows; y++)
+      for (let x = 0; x < cols; x++) {
+        const c = Math.floor((y / rows) * 360) * 288 + Math.floor((x / cols) * 288);
+        if (cells[c >> 3] & (1 << (c & 7))) list.push([(x + 0.5) / cols, (y + 0.5) / rows]);
+      }
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    const pos = new Float32Array(list.length * 3), grain = new Float32Array(list.length);
+    list.forEach(([x, y], i) => {
+      pos.set([x, y, Math.random()], i * 3);
+      grain[i] = grit(x, y);
+    });
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(pos, 3));
+    g.setAttribute('grain', new BufferAttribute(grain, 1));
+    this.count = list.length;
+    return g;
+  }
+
+  // Compile and draw everything once while the intro covers the page; otherwise the first break stalls.
+  async warm() {
+    const { uBreak } = this.u, was = uBreak.value;
+    await Promise.all([this.renderer.compileAsync(this.scene, this.camera), this.renderer.compileAsync(this.glowScene, this.camera)]);
+    uBreak.value = 0.5;
+    this.render();
+    uBreak.value = was;
+  }
+
+  // 1 is full quality. Fewer, larger grains and a smaller canvas when a machine can't keep up.
+  setQuality(q) {
+    this.q = q;
+    const n = Math.round(this.count * Math.min(1, q + 0.15));
+    this.grains.geometry.setDrawRange(0, n);
+    this.u.uGrow.value = Math.sqrt(this.count / n);
+    this.resize(this.w, this.h);
   }
 
   load(name) {
@@ -188,7 +253,10 @@ export class PortraitScene {
   }
 
   resize(w, h) {
-    const d = Math.min(window.devicePixelRatio || 1, this.maxDpr);
+    this.w = w;
+    this.h = h;
+    const d = Math.min(window.devicePixelRatio || 1, this.maxDpr) * (this.q ?? 1);
+    this.glow.setSize(Math.ceil(w / 5), Math.ceil(h / 5));
     this.renderer.setPixelRatio(d);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
@@ -202,10 +270,16 @@ export class PortraitScene {
     this.grains.visible = uBreak.value > 0.004 || uHold.value > 0.01;
     this.planes[0].material.uniforms.uShow.value = uMix.value < 0.5 ? 1 : 0;
     this.planes[1].material.uniforms.uShow.value = uMix.value < 0.5 ? 0 : 1;
+    this.renderer.setRenderTarget(this.glow);
+    this.renderer.render(this.glowScene, this.camera);
+    this.renderer.setRenderTarget(null);
     this.renderer.render(this.scene, this.camera);
   }
 
   dispose() {
+    this.glow.dispose();
+    this.grit.value.dispose();
+    this.glowScene.children[0].material.dispose();
     this.scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
     this.cache.forEach((p) => p.then((ts) => ts.forEach((t) => t.dispose())).catch(() => {}));
     this.renderer.dispose();

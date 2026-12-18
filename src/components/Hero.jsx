@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { clamp, damp, onFrame, pointer, ramp, reduced } from '../lib/motion.js';
 import { isLight } from '../lib/theme.js';
-import { markReady } from '../lib/ready.js';
+import { introDone, markReady, markSettled } from '../lib/ready.js';
 import { Link } from '../router.jsx';
 import { profile } from '../data/profile.js';
 import Decrypt from './Decrypt.jsx';
@@ -28,20 +28,22 @@ export default function Hero() {
       markReady();
       return undefined;
     }
+    const cellsFile = fetch('/portraits/cells.bin').then((r) => r.arrayBuffer());
     import('../gl/PortraitScene.js').then(async ({ PortraitScene }) => {
+      const cells = new Uint8Array(await cellsFile);
       if (dead) return;
       const small = innerWidth < 800;
       let scene;
       try {
-        scene = new PortraitScene(canvas.current, small ? { rows: 210, dpr: 1.5 } : {});
+        scene = new PortraitScene(canvas.current, cells, small ? { rows: 210 } : {});
       } catch {
         markReady(); // no WebGL: the still photo underneath stays
+        markSettled();
         return;
       }
       const u = scene.u;
       await Promise.all([scene.slot('A', FACES[0]), scene.slot('B', 'campus')]).catch(() => {});
       if (dead) { scene.dispose(); return; }
-      FACES.slice(1).forEach((f) => scene.load(f).catch(() => {}));
 
       let W = 0, H = 0;
       const place = () => {
@@ -59,14 +61,20 @@ export default function Hero() {
         }
       };
       place();
+
+      u.uLight.value = isLight() ? 1 : 0;
+      await scene.warm();
+      if (dead) { scene.dispose(); return; }
       const ro = new ResizeObserver(place);
       ro.observe(canvas.current);
-
-      let face = 0, burst = 0, phase = 'rest', hover = 0, seen = true, shown = -1, lastBeat = -1;
+      // the first thing you see is the portrait pulling itself together
+      const arriving = scrollY < innerHeight * 0.2;
+      if (!arriving) markSettled();
+      let slow = 0, quality = 1, outVar = -1;
+      let face = 0, burst = arriving ? 1 : 0, phase = arriving ? 'arrive' : 'rest', hover = 0, seen = true, shown = -1, lastBeat = -1;
       const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
       io.observe(root.current);
       const cur = { x: 0, y: 0.1 };
-      u.uLight.value = isLight() ? 1 : 0;
 
       const off = onFrame((t, dt) => {
         if (!seen) return;
@@ -89,6 +97,14 @@ export default function Hero() {
             } else phase = 'form';
           }
         }
+        if (phase === 'arrive') {
+          burst = Math.max(0, burst - dt * (introDone() ? 0.62 : 0));
+          if (burst === 0) {
+            phase = 'rest';
+            FACES.slice(1).forEach((f) => scene.load(f).catch(() => {}));
+            markSettled();
+          }
+        }
         if (phase === 'form') {
           burst = Math.max(0, burst - dt * 0.75);
           if (burst === 0) {
@@ -109,14 +125,15 @@ export default function Hero() {
         cur.x = damp(cur.x, px, 7, dt);
         cur.y = damp(cur.y, py, 7, dt);
         u.uCur.value.set(cur.x, cur.y, (0.55 + u.uHold.value * 1.6) * (1 - apart * 0.7));
-        u.uRot.value.set(clamp((cur.x - (swap < 0.5 ? u.uA : u.uB).value.x) * 0.2, -0.13, 0.13), clamp(-cur.y * 0.12, -0.06, 0.06));
+        u.uRot.value.set(clamp((cur.x - (swap < 0.5 ? u.uA : u.uB).value.x) * 0.12, -0.07, 0.07), clamp(-cur.y * 0.06, -0.03, 0.03));
         const P = swap < 0.5 ? u.uA.value : u.uB.value;
         u.uHit.value.set((cur.x - P.x) / (P.z * 0.8) + 0.5, (cur.y - P.y) / P.z);
         hover = damp(hover, pointer.seen ? 0.85 : 0.35, 4, dt);
         u.uHover.value = hover * (1 - u.uBreak.value);
 
         load.current = Math.max(ramp(p, 0.02, 0.2), u.uHold.value * 0.1 + eb * 0.28);
-        root.current.style.setProperty('--out', ramp(p, 0.07, 0.2).toFixed(3));
+        const gone = Math.round(ramp(p, 0.07, 0.2) * 100) / 100;
+        if (gone !== outVar) root.current.style.setProperty('--out', (outVar = gone));
         const pct = Math.round(Math.max(u.uHold.value * 1.05, eb, 0) * 100);
         if (pct !== shown && meter.current) {
           shown = pct;
@@ -128,6 +145,12 @@ export default function Hero() {
           setBeat(b);
         }
         scene.render();
+        // step down only after a sustained slow spell, never because of one hiccup
+        slow = dt > 0.024 ? slow + 1 : Math.max(0, slow - 0.5);
+        if (slow > 24 && quality > 0.5) {
+          slow = 0;
+          scene.setQuality((quality -= 0.17));
+        }
       });
       scene.render();
       setLive(true);

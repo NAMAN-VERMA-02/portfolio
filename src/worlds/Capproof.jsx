@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { reduced } from '../lib/motion.js';
+import { useTilt } from '../lib/useTilt.js';
 import { useSeen } from './useSeen.js';
 
 // Real burst run: cap $0.0045, naive gateway billed $0.013536, strict gateway stopped at 90.2%.
 const CAP = 0.0045;
 export default function Capproof() {
   const [ref, seen] = useSeen(0.5);
+  const tilt = useTilt(9);
   const [t, setT] = useState(0);
   const [shot, setShot] = useState(0);
 
@@ -27,7 +29,7 @@ export default function Capproof() {
   const strict = Math.min(0.902, t * 3.008);
   return (
     <div ref={ref} className="cp">
-      <div className={`cp__paper ${t === 1 ? 'is-done' : ''}`}>
+      <div ref={tilt} className={`cp__paper ${t === 1 ? 'is-done' : ''}`}>
         <dl className="cp__bill">
           <div><dt>Cap</dt><dd>$0.0045</dd></div>
           <div><dt>Billed</dt><dd className={naive > 1 ? 'is-over' : ''}>${(naive * CAP).toFixed(6)}</dd></div>

@@ -8,7 +8,9 @@ export default function Filmstrip() {
 
   useEffect(() => {
     const s = el.current;
-    let down = false, lx = 0, v = 0, last = s.scrollLeft, lean = 0;
+    let down = false, lx = 0, v = 0, last = s.scrollLeft, lean = 0, seen = false;
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
+    io.observe(s);
     const on = {
       pointerdown(e) {
         if (e.pointerType !== 'mouse' || e.button) return;
@@ -28,6 +30,7 @@ export default function Filmstrip() {
     };
     Object.entries(on).forEach(([k, f]) => s.addEventListener(k, f));
     const off = reduced ? () => {} : onFrame((_, dt) => {
+      if (!seen) return;
       if (!down && Math.abs(v) > 0.3) {
         s.scrollLeft += v;
         v = damp(v, 0, 3.2, dt);
@@ -39,6 +42,7 @@ export default function Filmstrip() {
     });
     return () => {
       off();
+      io.disconnect();
       Object.entries(on).forEach(([k, f]) => s.removeEventListener(k, f));
     };
   }, []);

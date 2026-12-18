@@ -10,13 +10,18 @@ export const ramp = (v, a, b) => {
   return t * t * (3 - 2 * t);
 };
 
-// One animation loop for the whole site.
+// One animation loop for the whole site. `view.y` is the scroll position for this frame: reading it once,
+// before anything writes styles, saves the browser from redoing layout for every reader.
+export const view = { y: window.scrollY };
+let lenis = null;
 const subs = new Set();
 let raf = 0;
 let last = 0;
 function tick(t) {
   const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
   last = t;
+  lenis?.raf(t);
+  view.y = window.scrollY;
   subs.forEach((f) => f(t / 1000, dt));
   raf = subs.size ? requestAnimationFrame(tick) : 0;
 }
@@ -34,11 +39,10 @@ window.addEventListener('pointermove', (e) => {
 }, { passive: true });
 
 // Weighted wheel scrolling. Touch and reduced motion keep the native scroll.
-let lenis = null;
 export function startScroll() {
   if (reduced) return () => {};
   lenis = new Lenis({ lerp: 0.11, smoothWheel: true });
-  const off = onFrame((t) => lenis.raf(t * 1000));
+  const off = onFrame(() => {}); // keeps the loop running
   return () => {
     off();
     lenis.destroy();

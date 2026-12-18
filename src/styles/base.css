@@ -1,5 +1,7 @@
 @font-face { font-family: 'Anek Latin'; src: url('/fonts/anek-latin.woff2') format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; }
 @font-face { font-family: 'Anek Deva'; src: url('/fonts/anek-dev.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0900-097F; }
+/* only fetched when a heading first turns Hindi */
+@font-face { font-family: 'Anek Hindi'; src: url('/fonts/anek-hindi.woff2') format('woff2'); font-weight: 100 800; font-display: swap; }
 @font-face { font-family: 'Tiro'; src: url('/fonts/tiro.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Tiro'; src: url('/fonts/tiro-italic.woff2') format('woff2'); font-style: italic; font-display: swap; }
 
@@ -9,15 +11,17 @@
   --sans: 'Anek Latin', 'Anek Deva', system-ui, sans-serif;
   --serif: 'Tiro', Georgia, serif;
   --mono: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, monospace;
-  --gut: clamp(20px, 4vw, 64px);
+  --gut: clamp(20px, 4vw, 64px); --gut-r: var(--gut);
   --out-e: cubic-bezier(.16, 1, .3, 1);
-  --fringe: #6d6a78, #e9e3cf, #f3b43c, #dd3f55, #6f3bb8, #2481d8, #27b596, #c3dc52, #f184b4;
+  --fringe: #744da3, #d96a8f, #f6a785, #f7e0b0, #8fd4c9, #5d86d7;
   color-scheme: dark;
 }
 :root[data-theme='light'] {
   --bg: #efeef2; --fg: #14121c; --mut: #595565; --line: rgba(20, 18, 28, .18); --raise: #ffffff;
   color-scheme: light;
 }
+
+@media (min-width: 1000px) { :root { --gut-r: clamp(126px, 9vw, 164px); } }
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
@@ -37,12 +41,12 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 h1, h2, h3, h4 { font-weight: 700; line-height: .98; letter-spacing: -.022em; text-wrap: balance; }
 h2 { font-size: clamp(2.3rem, 5.4vw, 5rem); }
 p { text-wrap: pretty; max-width: 62ch; }
-::selection { background: #dd3f55; color: #fff; }
+::selection { background: #d96a8f; color: #14121c; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; }
 main:focus { outline: none; }
-input, textarea { caret-color: #dd3f55; }
+input, textarea { caret-color: #d96a8f; }
 
-.wrap { width: 100%; padding-inline: var(--gut); max-width: 1680px; margin-inline: auto; }
+.wrap { width: 100%; padding-inline: var(--gut) var(--gut-r); max-width: 1680px; margin-inline: auto; }
 .row { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: fixed; z-index: 100; top: 0; left: 0; padding: .8rem 1.2rem; background: var(--fg); color: var(--bg); transform: translateY(-110%); }
@@ -52,7 +56,14 @@ input, textarea { caret-color: #dd3f55; }
 .word { display: inline-block; white-space: nowrap; }
 .ch { position: relative; }
 .ch.is-x { -webkit-text-fill-color: transparent; }
-.ch.is-x::after { content: attr(data-g); position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); font-family: 'Anek Deva'; font-size: .86em; -webkit-text-fill-color: currentColor; opacity: .8; }
+.ch.is-x::after { content: attr(data-g); position: absolute; left: 50%; bottom: 0; transform: translateX(-50%) scaleX(var(--k, 1)); font-family: 'Anek Deva'; font-size: .86em; -webkit-text-fill-color: currentColor; opacity: .8; }
+
+/* and turning Hindi under the cursor */
+.decrypt { position: relative; }
+.decrypt__en { transition: opacity .12s; }
+.decrypt__hi { position: absolute; left: 0; right: 0; top: 50%; width: max-content; max-width: 100%; translate: 0 -50%; font-family: 'Anek Hindi', 'Anek Latin', sans-serif; line-height: 1.08; letter-spacing: 0; text-align: inherit; opacity: 0; filter: blur(5px); pointer-events: none; transition: opacity .22s, filter .35s; }
+.is-hi > .decrypt__hi { opacity: 1; filter: none; }
+.is-hi > .decrypt__en { opacity: 0; }
 
 /* buttons: the fringes run in from the edge you push */
 .btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; min-height: 48px; padding: .55rem 1.35rem .45rem; border-radius: 4px; background: var(--fg); color: var(--bg); font-weight: 600; text-decoration: none; white-space: nowrap; transition: scale .25s var(--out-e); }

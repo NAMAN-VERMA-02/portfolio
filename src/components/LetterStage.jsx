@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { clamp, damp, onFrame, reduced } from '../lib/motion.js';
+import { whenNeeded } from '../lib/ready.js';
 import { isLight } from '../lib/theme.js';
 
 // The Blender-made "न". Drag to spin it, press to load it.
@@ -10,9 +11,7 @@ export default function LetterStage() {
     let dead = false;
     let cleanup = () => {};
     const el = canvas.current;
-    const start = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      start.disconnect();
+    const cancel = whenNeeded(el, () =>
       import('../gl/LetterScene.js').then(async ({ LetterScene }) => {
         if (dead) return;
         const s = new LetterScene(el);
@@ -74,12 +73,10 @@ export default function LetterStage() {
           ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => el.removeEventListener(n, pu));
           s.dispose();
         };
-      }).catch(() => { /* no WebGL: the typeset letter behind the canvas stays */ });
-    }, { rootMargin: '300px' });
-    start.observe(el);
+      }).catch(() => { /* no WebGL: the typeset letter behind the canvas stays */ }));
     return () => {
       dead = true;
-      start.disconnect();
+      cancel();
       cleanup();
     };
   }, []);

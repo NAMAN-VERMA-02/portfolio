@@ -1,6 +1,8 @@
 import {
   BufferAttribute, BufferGeometry, LinearSRGBColorSpace, Mesh, PerspectiveCamera, Raycaster, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderer,
 } from 'three';
+import { fetchMesh, warmUp } from './fetchMesh.js';
+import { palette } from './palette.js';
 
 // "न", modelled in Blender. Each vertex carries a stress value from how thin the body is there.
 const vert = /* glsl */ `
@@ -19,10 +21,7 @@ const frag = /* glsl */ `
 precision highp float;
 uniform float uLight, uTime, uTwist;
 varying vec3 vN, vV, vO; varying float vS, vL;
-vec3 fringe(float order){
-  vec3 x = order * .56 / vec3(.640, .545, .455);
-  return .5 - .5 * cos(6.28318 * x) * exp(-x * x * .022);
-}
+${palette}
 float box(vec3 r, vec3 c, vec2 s){
   float f = dot(r, c); if (f <= 0.) return 0.;
   vec3 u = normalize(cross(c, vec3(0., 1., .01))), v = cross(u, c);
@@ -33,14 +32,14 @@ void main(){
   vec3 n = normalize(vN), v = normalize(vV), r = reflect(-v, n);
   float nv = clamp(dot(n, v), 0., 1.);
   // at rest: clear plastic with a little colour at the edges. Pressing pushes it up the colour scale.
-  float order = .2 + vS * .62 + (1. - nv) * .85 + vL * 2.7 + abs(uTwist) * .35 * abs(vO.y) + .06 * sin(vO.x * 2.4 + vO.y * 1.7 + uTime * .35);
+  float order = .16 + vS * .34 + (1. - nv) * 1.15 + vL * 2.7 + abs(uTwist) * .35 * abs(vO.y) + .06 * sin(vO.x * 2.4 + vO.y * 1.7 + uTime * .35);
   vec3 i = fringe(order);
-  i = mix(vec3(dot(i, vec3(.3, .5, .2))), i, .72 + .28 * clamp(vL * 2., 0., 1.));
   float fres = pow(1. - nv, 3.);
   float soft = box(r, normalize(vec3(-.5, .8, .55)), vec2(.55, .16)) + box(r, normalize(vec3(.92, .12, .3)), vec2(.1, .9)) * .8 + box(r, normalize(vec3(-.9, -.3, .3)), vec2(.06, .7)) * .5;
   float sky = smoothstep(-.6, 1., r.y);
-  vec3 dark = vec3(.045, .042, .06) + i * (.16 + .5 * smoothstep(.1, 1.3, order)) + sky * .09 + soft * .85 + fres * .3;
-  vec3 light = vec3(.93, .925, .95) - i * (.1 + .42 * smoothstep(.1, 1.3, order)) - (1. - sky) * .12 - fres * .3 + soft * .3;
+  float edge = smoothstep(.15, .95, 1. - nv), lively = clamp(vL * 2., 0., 1.);
+  vec3 dark = vec3(.035, .033, .05) + i * mix(.34 + .5 * edge, .88, lively) + sky * sky * .17 * (1. - .5 * lively) + soft * .95 + fres * .3;
+  vec3 light = vec3(.93, .925, .95) + (i - .95) * (.1 + (.3 + .35 * edge + .3 * lively) * smoothstep(.1, 1.2, order)) - (1. - sky) * .12 - fres * .3 + soft * .3;
   gl_FragColor = vec4(mix(dark, light, uLight), 1.);
 }`;
 
@@ -57,7 +56,7 @@ export class LetterScene {
   }
 
   async load() {
-    const buf = await (await fetch('/3d/na.bin')).arrayBuffer();
+    const buf = await fetchMesh('na');
     const [V, F] = new Uint32Array(buf, 0, 2);
     const i16 = new Int16Array(buf.slice(8, 8 + V * 12));
     const i8 = new Int8Array(i16.buffer);
@@ -76,6 +75,7 @@ export class LetterScene {
     g.setIndex(new BufferAttribute(new Uint16Array(buf.slice(8 + V * 12, 8 + V * 12 + F * 6)), 1));
     this.mesh = new Mesh(g, new ShaderMaterial({ uniforms: this.u, vertexShader: vert, fragmentShader: frag }));
     this.scene.add(this.mesh);
+    await warmUp(this.renderer, this.scene, this.camera, [this.mesh]);
   }
 
   resize(w, h) {

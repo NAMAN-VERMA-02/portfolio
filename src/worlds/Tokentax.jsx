@@ -2,7 +2,18 @@ import { useState } from 'react';
 import { english, languages } from '../data/tokens.js';
 import { useSeen } from './useSeen.js';
 
-const MAX = Math.max(...languages.map((l) => l.gpt4));
+// One dot per token, painted as a repeating background: a block of full rows and one short row.
+function Dots({ n, cols, kind = '' }) {
+  const rows = Math.floor(n / cols), rest = n % cols;
+  return (
+    <div className={`tt__dots ${kind}`} key={`${n}-${cols}`} style={{ '--cols': cols }} aria-hidden="true">
+      {rows > 0 && <i style={{ '--w': cols, '--h': rows }} />}
+      {rest > 0 && <i style={{ '--w': rest, '--h': 1 }} />}
+    </div>
+  );
+}
+
+const cols = window.innerWidth < 640 ? 25 : 43;
 export default function Tokentax() {
   const [ref, seen] = useSeen(0.3);
   const [name, setName] = useState('Odia');
@@ -14,12 +25,12 @@ export default function Tokentax() {
       <div className="tt__row">
         <p><b>English</b><span>{english[tok]} tokens</span></p>
         <p className="tt__text">{english.text}</p>
-        <div className="tt__dots tt__dots--en" aria-hidden="true">{Array.from({ length: english[tok] }, (_, i) => <i key={i} className="is-on" />)}</div>
+        <Dots n={english[tok]} cols={cols} kind="is-en" />
       </div>
-      <div className="tt__row">
+      <div className="tt__row tt__row--big">
         <p><b>{name}</b><span>{n} tokens</span></p>
         <p className="tt__text" lang={l.lang} dir={l.lang === 'ur' ? 'rtl' : undefined}>{l.text}</p>
-        <div className="tt__dots" aria-hidden="true">{Array.from({ length: MAX }, (_, i) => <i key={i} className={seen && i < n ? 'is-on' : ''} style={{ transitionDelay: `${(i % 43) * 9 + Math.floor(i / 43) * 60}ms` }} />)}</div>
+        {seen && <Dots n={n} cols={cols} />}
       </div>
       <p className="tt__sum" aria-live="polite">In {name}, {tok === 'gpt4' ? 'GPT-4' : 'GPT-4o'} needs <em>{(n / english[tok]).toFixed(1)} times</em> the tokens.</p>
       <div className="tt__pick" role="group" aria-label="Language">{languages.map((x) => <button type="button" key={x.name} aria-pressed={x.name === name} onClick={() => setName(x.name)}>{x.name}</button>)}</div>
