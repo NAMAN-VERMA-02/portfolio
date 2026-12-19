@@ -2,7 +2,16 @@
 
 My personal portfolio. I'm a third-year B.Tech Computer Science student (Section C) at KIET Group of Institutions, Ghaziabad, graduating in 2028.
 
-The design takes its cue from editorial VC sites like varsity.vc: a live clock in the top bar, a full-screen photo split into a 3×2 grid of tiles that fill with colour as you scroll, big serif headlines and hairline rules.
+The design takes its cue from editorial VC sites like varsity.vc: a live clock in the top bar, big serif headlines and hairline rules.
+
+The home hero follows a few design-psychology rules:
+
+- **Visual hierarchy**: my name is the biggest thing on the page.
+- **Hick's law**: one button (*See my work*) and three quiet links, instead of six tiles.
+- **Von Restorff effect**: the photo is muted, so the only strong colour is the blue button. The cursor brings back colour.
+- **Zeigarnik effect**: the cursor uncovers the colour photo only in a small circle, never all of it.
+- **Goal-gradient effect**: the intro fills five lights one by one instead of counting to 100.
+- **Peak-end rule**: scrolling zooms into the photo, and the page ends on a big *Let's build something* link.
 
 ## Pages
 
@@ -10,7 +19,7 @@ The design takes its cue from editorial VC sites like varsity.vc: a live clock i
 
 ## Motion (kept light)
 
-- Intro loader with a 000 → 100 counter, shown once per visit
+- Intro loader with five lights that fill one by one, shown once per visit
 - Curtain page transitions between routes (three colour panels)
 - Glyph "decode" effect on headings and links
 - Custom cursor (dot + trailing ring) that grows on links and shows labels like *View* and *Open*; off on touch screens

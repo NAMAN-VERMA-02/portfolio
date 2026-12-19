@@ -108,8 +108,8 @@
     grid-template-columns: auto 1fr;
   }
   .topbar__clock,
-  .topbar__cta {
-    display: none;
+  .topbar .topbar__cta {
+    display: none; /* .topbar prefix beats .btn's display, which loads later */
   }
   .topbar__mark {
     font-size: 24px;

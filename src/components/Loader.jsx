@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import '../styles/loader.css';
 
-// Intro: a counter runs 000 → 100 while the name decodes, then the screen lifts.
+// Intro: five lights fill one by one while the name rises, then the screen lifts.
 // Shown once per browser tab.
 export default function Loader() {
   const [show] = useState(() => {
@@ -24,7 +24,7 @@ export default function Loader() {
     let raf = 0;
     const tick = (t) => {
       const p = Math.min(1, (t - start) / dur);
-      setN(Math.round((1 - Math.pow(1 - p, 3)) * 100));
+      setN(Math.round(p * 100)); // linear, so the lights come on at an even pace
       if (p < 1) raf = requestAnimationFrame(tick);
       else {
         setTimeout(() => setDone(true), 150);
@@ -49,11 +49,11 @@ export default function Loader() {
           </span>
         ))}
       </p>
-      <div className="loader__bottom">
-        <span className="loader__count">{String(n).padStart(3, '0')}</span>
-        <span className="loader__bar">
-          <i style={{ transform: `scaleX(${n / 100})` }} />
-        </span>
+      {/* five lights that fill one by one: the end always looks close (goal-gradient) */}
+      <div className="loader__lights">
+        {[1, 2, 3, 4, 5].map((k) => (
+          <i key={k} className={n >= k * 20 ? 'is-on' : ''} />
+        ))}
       </div>
     </div>
   );

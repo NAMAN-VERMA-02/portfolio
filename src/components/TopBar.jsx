@@ -57,7 +57,7 @@ export default function TopBar() {
             </span>
             <span className="topbar__menu-text">{open ? 'Close' : 'Menu'}</span>
           </button>
-          <Link className="btn btn--lime topbar__cta" to="/contact" label="Contact">
+          <Link className="btn topbar__cta" to="/contact" label="Contact">
             Contact
           </Link>
         </div>

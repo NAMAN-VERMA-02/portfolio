@@ -7,11 +7,14 @@
 }
 
 .hero__sticky {
+  --mx: 50%;
+  --my: 35%;
   position: sticky;
   top: var(--bar-h);
   height: calc(100vh - var(--bar-h));
   height: calc(100svh - var(--bar-h));
   overflow: hidden;
+  touch-action: pan-y; /* browser keeps vertical scroll, horizontal swipes are ours */
 }
 
 .hero__photo {
@@ -21,136 +24,88 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 30%;
-  transform-origin: 50% 40%;
+  transform-origin: 50% 32%; /* scroll zooms in toward the face */
   will-change: transform;
+  animation: photo-in 0.6s var(--ease);
+}
+
+@keyframes photo-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.hero__dots {
+  position: absolute;
+  z-index: 3;
+  right: var(--gutter);
+  bottom: clamp(20px, 4vh, 44px);
+  display: flex;
+  gap: 4px;
+}
+
+/* 24px hit area around an 8px dot */
+.hero__dots button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.4) 3px, transparent 4px);
+  cursor: pointer;
+}
+
+.hero__dots button[aria-pressed='true'] {
+  background: radial-gradient(circle, #fff 4px, transparent 5px);
+}
+
+/* Base layer: muted, so the suit and the one button are the only blue on screen (Von Restorff). */
+.hero__photo--base {
+  filter: grayscale(1) brightness(0.55) contrast(1.05);
+}
+
+/* Colour layer: only a circle around the cursor shows through. */
+.hero__photo--reveal {
+  -webkit-mask-image: radial-gradient(circle 190px at var(--mx) var(--my), #000 55%, transparent 100%);
+  mask-image: radial-gradient(circle 190px at var(--mx) var(--my), #000 55%, transparent 100%);
 }
 
 .hero__shade {
   position: absolute;
   inset: 0;
-  background: #0d0d0d;
+  background: linear-gradient(to top, #0b0b0b 0%, rgba(11, 11, 11, 0.4) 45%, transparent 75%);
   pointer-events: none;
 }
 
-.hero__grid {
-  position: relative;
-  z-index: 2;
-  height: 100%;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(2, 1fr);
-}
-
-/* Tiles */
-.tile {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding: clamp(16px, 1.8vw, 24px);
-  color: #fff;
-  text-decoration: none;
-  border-right: 1px solid rgba(255, 255, 255, 0.45);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
-  isolation: isolate;
-}
-
-.tile:nth-child(3n) {
-  border-right: 0;
-}
-
-.tile:nth-child(n + 4) {
-  border-bottom: 0;
-}
-
-.tile::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: 0;
-  transition: opacity 0.7s var(--ease);
-}
-
-/* soft shade behind each label so it reads on a bright sky */
-a.tile::after {
-  content: '';
+.hero__content {
   position: absolute;
   inset: auto 0 0 0;
-  height: 96px;
-  z-index: -2;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.45), transparent);
+  z-index: 2;
+  padding: 0 var(--gutter) clamp(20px, 4vh, 44px);
+  color: #fff;
   pointer-events: none;
 }
 
-.tile.is-filled::before {
-  opacity: 1;
+.hero__content a {
+  pointer-events: auto;
 }
 
-.tile--night::before {
-  background: rgba(22, 22, 22, 0.55);
-}
-.tile--magenta::before {
-  background: var(--magenta);
-}
-.tile--lime::before {
-  background: var(--lime);
-}
-.tile--pink::before {
-  background: var(--pink);
-}
-
-.tile--lime.is-filled,
-.tile--pink.is-filled {
-  color: var(--ink);
-}
-
-.tile__num {
-  position: absolute;
-  top: clamp(14px, 1.6vw, 22px);
-  left: clamp(16px, 1.8vw, 24px);
-  font: 500 11px/1 var(--mono);
-  letter-spacing: 0.08em;
-  opacity: 0.7;
-}
-
-.tile__label,
-.tile__arrow {
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
+.hero__role {
+  margin: 0 0 12px;
+  font: 500 12px/1 var(--mono);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  transition: color 0.5s var(--ease);
+  opacity: 0.75;
 }
 
-.tile__arrow {
-  font-size: 18px;
-  letter-spacing: 0;
-}
-
-a.tile:hover .tile__arrow {
-  transform: translateX(6px);
-}
-
-a.tile:hover::before {
-  opacity: 1;
-}
-
-.tile--headline {
-  align-items: flex-start;
-  padding-top: clamp(20px, 3vw, 40px);
-  overflow: visible;
-  z-index: 3;
-}
-
-.hero__title {
-  font-size: clamp(44px, 6.6vw, 104px);
+/* The biggest thing on the page is the name (visual hierarchy). */
+.hero__name {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(64px, min(17vw, 24vh), 300px); /* vh cap keeps the face clear on short screens */
   font-weight: 500;
+  line-height: 0.82;
+  letter-spacing: -0.03em;
   text-transform: uppercase;
-  letter-spacing: -0.015em;
-  line-height: 0.9;
-  white-space: nowrap;
-  transition: color 0.5s var(--ease);
 }
 
 .hero__line {
@@ -162,7 +117,7 @@ a.tile:hover::before {
 .hero__line > span {
   display: block;
   transform: translateY(105%);
-  animation: line-up 1s var(--ease) forwards;
+  animation: line-up 1s var(--ease) 0.25s forwards;
 }
 
 @keyframes line-up {
@@ -171,47 +126,63 @@ a.tile:hover::before {
   }
 }
 
-.hero__scroll {
-  position: absolute;
-  z-index: 4;
-  right: clamp(16px, 1.8vw, 24px);
-  top: 50%;
-  margin: 0;
+.hero__actions {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  transform: translateY(-50%);
+  gap: 20px 36px;
+  margin-top: clamp(16px, 3vh, 32px);
+}
+
+.hero__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 26px;
+  background: var(--accent);
   color: #fff;
-  font: 500 10px/1 var(--mono);
-  letter-spacing: 0.2em;
+  font: 500 14px/1 var(--sans);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  writing-mode: vertical-rl;
-  pointer-events: none;
+  text-decoration: none;
+  transition: background 0.25s var(--ease);
 }
 
-.hero__scroll i {
-  position: relative;
-  width: 1px;
-  height: 56px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.3);
+.hero__cta:hover {
+  background: var(--accent-deep);
 }
 
-.hero__scroll i::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--lime);
-  animation: scroll-hint 1.8s var(--ease) infinite;
+.hero__cta:hover .arrow {
+  transform: translateX(4px);
 }
 
-@keyframes scroll-hint {
-  from {
-    transform: translateY(-100%);
-  }
-  to {
-    transform: translateY(100%);
+.hero__links {
+  display: flex;
+  gap: 28px;
+}
+
+.hero__links a {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  padding-bottom: 3px;
+  transition: color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.hero__links a:hover {
+  color: #fff;
+  border-color: #fff;
+}
+
+/* Touch screens have no cursor to explore with: show the photo in colour. */
+@media (hover: none), (pointer: coarse) {
+  .hero__photo--reveal {
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 
@@ -220,66 +191,13 @@ a.tile:hover::before {
     animation: none;
     transform: none;
   }
-  .hero__scroll i::after {
+  .hero__photo {
     animation: none;
   }
 }
 
-.hero__meta {
-  position: absolute;
-  z-index: 4;
-  left: 50%;
-  top: 18px;
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 6px 12px;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(6px);
-  white-space: nowrap;
-}
-
-@media (max-width: 900px) {
-  .hero__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(3, 1fr);
-  }
-  .tile:nth-child(3n) {
-    border-right: 1px solid rgba(255, 255, 255, 0.45);
-  }
-  .tile:nth-child(2n) {
-    border-right: 0;
-  }
-  .tile:nth-child(n + 4) {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.45);
-  }
-  .tile:nth-child(n + 5) {
-    border-bottom: 0;
-  }
-  /* headline goes to the bottom, full width */
-  .tile--headline {
-    order: 10;
-    grid-column: 1 / -1;
-    align-items: flex-end;
-    border-right: 0;
-    border-bottom: 0;
-  }
-  .hero__grid {
-    grid-template-rows: 1fr 1fr 1.4fr;
-  }
-  .hero__title {
-    white-space: normal;
-  }
-}
-
 @media (max-width: 640px) {
-  .hero__title {
-    font-size: clamp(40px, 12vw, 60px);
-  }
-  .hero__meta {
-    display: none;
+  .hero__links {
+    gap: 20px;
   }
 }
