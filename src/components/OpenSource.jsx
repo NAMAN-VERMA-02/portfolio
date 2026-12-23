@@ -1,21 +1,12 @@
-import { useEffect, useState } from 'react';
-import { fetchMerged, merged as known } from '../data/openSource.js';
 import { fixesInHindi } from '../data/hindi.js';
+import { useMerged } from '../lib/useMerged.js';
 import Decrypt from './Decrypt.jsx';
 
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
 
 export default function OpenSource() {
-  const [list, setList] = useState(known);
-
-  useEffect(() => {
-    const stop = new AbortController();
-    // GitHub limits anonymous searches; on any failure the checked list stays.
-    fetchMerged(stop.signal).then((fresh) => { if (fresh.length >= known.length) setList(fresh); }).catch(() => {});
-    return () => stop.abort();
-  }, []);
-
+  const list = useMerged();
   const repos = [...new Set(list.map((p) => p.repo))];
   return (
     <section className="oss wrap" id="open-source" data-section="Open source">

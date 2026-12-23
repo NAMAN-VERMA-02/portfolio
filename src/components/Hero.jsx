@@ -4,9 +4,12 @@ import { isLight } from '../lib/theme.js';
 import { introDone, markReady, markSettled } from '../lib/ready.js';
 import { Link } from '../router.jsx';
 import { profile } from '../data/profile.js';
+import { findProject } from '../data/projects.js';
+import { useMerged } from '../lib/useMerged.js';
 import Decrypt from './Decrypt.jsx';
 import ElasticName from './ElasticName.jsx';
 
+const and = new Intl.ListFormat('en-GB');
 const FACES = ['studio', 'dp', 'event'];
 
 // One sticky stage. Scrolling loads the portrait until it comes apart, then it re-forms as the next one.
@@ -20,6 +23,8 @@ export default function Hero() {
   const [live, setLive] = useState(false);
   const [beat, setBeat] = useState(0);
   const [held, setHeld] = useState(0);
+  const fixes = useMerged();
+  const where = and.format([...new Set(fixes.map((p) => p.repo.split('/')[1]))].reverse());
 
   useEffect(() => {
     let dead = false;
@@ -198,6 +203,11 @@ export default function Hero() {
               <Link to="/#work" className="btn">See the work</Link>
               <a href={profile.cv} target="_blank" rel="noreferrer" className="btn btn--line">Résumé</a>
             </div>
+            <ul className="hero__proof">
+              <li><Link to="/#open-source"><b>{fixes.length}</b><span>fixes merged into {where}</span></Link></li>
+              <li><a href={`${findProject('wirecheck').repo}/pulls?q=is%3Apr`} target="_blank" rel="noreferrer"><b>5</b><span>outside developers have sent changes to wirecheck</span></a></li>
+              <li><Link to="/contact"><span>Looking for a paid internship</span></Link></li>
+            </ul>
           </div>
           {!reduced && (
             <div className="hero__meter">
