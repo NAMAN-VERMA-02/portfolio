@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { damp, finePointer, onFrame, pointer, reduced } from '../lib/motion.js';
+import { damp, finePointer, onFrame, pointer, reduced, view } from '../lib/motion.js';
 import Fiducial from './Fiducial.jsx';
 
 // A crash-test target that rolls as you move, opens into a ring over links and names the action where that helps.
@@ -11,7 +11,14 @@ export default function Cursor() {
   useEffect(() => {
     if (!finePointer) return undefined;
     const root = document.documentElement;
-    const p = { x: pointer.x, y: pointer.y, a: 0, s: 0, lx: pointer.x, ly: pointer.y };
+    const p = { x: pointer.x, y: pointer.y, a: 0, s: 0, lx: pointer.x, ly: pointer.y, seenAt: view.y };
+    const read = (target) => {
+      const el = target?.closest?.('[data-cursor], a, button, input, textarea, label, [role="slider"]');
+      if (!el) set({ mode: '', label: '' });
+      else if (el.matches('input:not([type=range]), textarea')) set({ mode: 'text', label: '' });
+      else if (el.dataset.cursor === 'none') set({ mode: '', label: '' });
+      else set({ mode: el.dataset.cursor ? 'label' : 'link', label: el.dataset.cursor || '' });
+    };
     const off = onFrame((_, dt) => {
       if (!pointer.seen) return;
       root.classList.add('has-cursor');
@@ -26,14 +33,10 @@ export default function Cursor() {
       mark.current.style.transform = `translate(${pointer.x}px,${pointer.y}px) rotate(${reduced ? 0 : p.a}deg)`;
       ring.current.style.transform = `translate(${p.x}px,${p.y}px)`;
       ring.current.firstChild.style.transform = `rotate(${dir}rad) scale(${1 + p.s},${1 - p.s})`;
+      // the page can move under a cursor that stands still
+      if (Math.abs(view.y - p.seenAt) > 24) { p.seenAt = view.y; read(document.elementFromPoint(pointer.x, pointer.y)); }
     });
-    const over = (e) => {
-      const el = e.target.closest?.('[data-cursor], a, button, input, textarea, label, [role="slider"]');
-      if (!el) set({ mode: '', label: '' });
-      else if (el.matches('input:not([type=range]), textarea')) set({ mode: 'text', label: '' });
-      else if (el.dataset.cursor === 'none') set({ mode: '', label: '' });
-      else set({ mode: el.dataset.cursor ? 'label' : 'link', label: el.dataset.cursor || '' });
-    };
+    const over = (e) => read(e.target);
     const press = (e) => root.classList.toggle('is-pressing', e.type === 'pointerdown');
     const leave = () => set({ mode: 'gone', label: '' });
     document.addEventListener('pointerover', over);
