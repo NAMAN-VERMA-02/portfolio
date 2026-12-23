@@ -1,5 +1,6 @@
-import { Suspense, lazy } from 'react';
+import { Suspense } from 'react';
 import { projects } from '../data/projects.js';
+import { fresh } from '../lib/fresh.js';
 import { Link } from '../router.jsx';
 import Decrypt from '../components/Decrypt.jsx';
 import Story from '../components/Story.jsx';
@@ -8,11 +9,11 @@ import '../styles/case.css';
 
 // These five have no section on the home page, so their demos load only here.
 const more = {
-  slotwise: lazy(() => import('../worlds/Slotwise.jsx')),
-  loadwise: lazy(() => import('../worlds/Loadwise.jsx')),
-  tabletap: lazy(() => import('../worlds/Tabletap.jsx')),
-  setu: lazy(() => import('../worlds/Setu.jsx')),
-  abhed: lazy(() => import('../worlds/Abhed.jsx')),
+  slotwise: fresh(() => import('../worlds/Slotwise.jsx')),
+  loadwise: fresh(() => import('../worlds/Loadwise.jsx')),
+  tabletap: fresh(() => import('../worlds/Tabletap.jsx')),
+  setu: fresh(() => import('../worlds/Setu.jsx')),
+  abhed: fresh(() => import('../worlds/Abhed.jsx')),
 };
 
 export default function ProjectPage({ project: p }) {

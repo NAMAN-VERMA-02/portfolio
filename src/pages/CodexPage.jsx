@@ -1,11 +1,12 @@
-import { Suspense, lazy } from 'react';
+import { Suspense } from 'react';
 import { codex } from '../data/codex.js';
 import { findProject } from '../data/projects.js';
+import { fresh } from '../lib/fresh.js';
 import { Link } from '../router.jsx';
 import { paint } from '../worlds/Worlds.jsx';
 import Decrypt from '../components/Decrypt.jsx';
 
-const Abhed = lazy(() => import('../worlds/Abhed.jsx'));
+const Abhed = fresh(() => import('../worlds/Abhed.jsx'));
 const Photo = ({ p }) => <figure><img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" /><figcaption>{p.caption}</figcaption></figure>;
 
 export default function CodexPage() {
