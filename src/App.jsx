@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link, RouterProvider, useRouter } from './router.jsx';
 import { startScroll } from './lib/motion.js';
 import { watchSections } from './lib/sections.js';
+import { titleOf } from './data/meta.js';
 import { findProject } from './data/projects.js';
 import Cursor from './components/Cursor.jsx';
 import Footer from './components/Footer.jsx';
@@ -16,12 +17,11 @@ import ProjectPage from './pages/ProjectPage.jsx';
 import WorkPage from './pages/WorkPage.jsx';
 
 const pages = {
-  '/': [HomePage, 'Naman Verma: backend and AI tools, tested until they break'],
-  '/work': [WorkPage, 'Work, Naman Verma'],
-  '/codex': [CodexPage, 'CodeX 3.0, Naman Verma'],
-  '/about': [AboutPage, 'About, Naman Verma'],
-  '/journey': [AboutPage, 'About, Naman Verma'],
-  '/contact': [ContactPage, 'Contact, Naman Verma'],
+  '/': HomePage,
+  '/work': WorkPage,
+  '/codex': CodexPage,
+  '/about': AboutPage,
+  '/contact': ContactPage,
 };
 
 function NotFound() {
@@ -36,8 +36,8 @@ function NotFound() {
 function Shell() {
   const { path } = useRouter();
   const project = findProject(path.match(/^\/work\/([\w-]+)$/)?.[1]);
-  const [Page, title] = project ? [ProjectPage, `${project.title}, Naman Verma`] : pages[path] || [NotFound, 'Not found, Naman Verma'];
-  useEffect(() => { document.title = title; }, [title]);
+  const Page = project ? ProjectPage : pages[path] || NotFound;
+  useEffect(() => { document.title = titleOf(path); }, [path]);
   useEffect(watchSections, [path]);
   return (
     <>
