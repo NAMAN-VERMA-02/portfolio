@@ -51,7 +51,7 @@ export function startScroll() {
   };
 }
 export function scrollTo(target, immediate = false) {
-  if (immediate) lenis?.resize(); // a new page can be longer than the one it measured
+  lenis?.resize(); // the page can be longer than when it last measured
   if (lenis) lenis.scrollTo(target, { immediate, force: true });
   else if (typeof target === 'number') window.scrollTo({ top: target, behavior: immediate || reduced ? 'instant' : 'smooth' });
   else target?.scrollIntoView({ behavior: immediate || reduced ? 'instant' : 'smooth' });

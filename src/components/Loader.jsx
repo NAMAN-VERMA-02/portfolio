@@ -5,10 +5,10 @@ import Decrypt from './Decrypt.jsx';
 import Wheel from './Wheel.jsx';
 
 // Covers the page while the portrait loads, then its wheel rolls to the edge and becomes the scroller.
-// Once per tab, home page only, never longer than 3 s.
+// Once per tab, home page only, never longer than 3 s, and never in front of a link to a section.
 function first() {
   try {
-    return !(reduced || location.pathname !== '/' || sessionStorage.getItem('nv-seen'));
+    return !(reduced || location.pathname !== '/' || location.hash || sessionStorage.getItem('nv-seen'));
   } catch {
     return false;
   }

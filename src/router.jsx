@@ -3,6 +3,9 @@ import { flushSync } from 'react-dom';
 import { scrollTo } from './lib/motion.js';
 import { sweep } from './lib/theme.js';
 
+// Far-off sections skip their layout until you get near, and only guess their height. Jumping to one needs the real heights.
+const whole = () => document.documentElement.classList.add('is-whole');
+
 // A tiny router: history API plus the same rotating sweep the theme switch uses.
 const RouterContext = createContext(null);
 const normalize = (p) => p.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
@@ -27,7 +30,7 @@ export function RouterProvider({ children }) {
   const shown = useRef(path);
 
   const show = useCallback((next, land, x, y, before) => {
-    document.documentElement.classList.add('is-whole'); // from here on sections have their real height, so Back can land exactly
+    whole(); // so Back can land exactly
     const slug = slugOf(next) || slugOf(shown.current);
     let moved = carry(slug);
     return sweep(() => {
@@ -47,6 +50,7 @@ export function RouterProvider({ children }) {
     const next = pathname ? normalize(pathname) : shown.current;
     const land = () => (hash && document.getElementById(hash)) || 0;
     if (next === shown.current) {
+      if (hash) whole();
       scrollTo(land());
       return;
     }
@@ -56,6 +60,16 @@ export function RouterProvider({ children }) {
       history.pushState({}, '', to);
     });
   }, [show]);
+
+  // a link straight to a section: the browser looked for it before the page existed
+  useEffect(() => {
+    const id = location.hash.slice(1);
+    if (!id) return;
+    whole();
+    const land = () => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
+    land();
+    document.fonts.ready.then(land); // the real font can move things a little
+  }, []);
 
   useEffect(() => {
     const onPop = (e) => {
