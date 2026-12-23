@@ -111,6 +111,7 @@
 .world--agentreplay .story__part { padding: clamp(1.5rem, 3.4vw, 3.2rem); border-top: 1px solid var(--line); }
 .world--agentreplay .story__part:nth-child(even) { border-left: 1px solid var(--line); }
 .world--agentreplay .story__part:nth-child(-n + 2) { border-top: 0; }
+.world--agentreplay .figures dt { color: #4c5a55; }
 .world--agentreplay .story h2 { margin-bottom: 1.3rem; font-stretch: 112%; font-weight: 800; }
 .world--agentreplay .story__held, .world--agentreplay .story__open { position: relative; padding-left: clamp(5.4rem, 9vw, 9rem); }
 .world--agentreplay .story__held::before, .world--agentreplay .story__open::before { content: 'A' / ''; position: absolute; left: clamp(1.4rem, 3vw, 2.6rem); top: clamp(1.3rem, 3vw, 2.7rem); font-size: clamp(3.4rem, 6vw, 6rem); font-weight: 800; font-stretch: 112%; line-height: .8; color: #0f7f74; }

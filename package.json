@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node src/worlds/pibt.test.js"
+    "test": "node src/worlds/pibt.test.js && node src/data/openSource.test.js"
   },
   "dependencies": {
     "lenis": "^1.1.13",
