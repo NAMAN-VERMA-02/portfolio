@@ -21,7 +21,7 @@ export const projects = [
     held: [
       'On 448 real pull requests by Copilot, Claude Code, Codex, Devin and Cursor, it raised 21 errors. I checked each one in the source and all 21 are real.',
       'On 240 held-out human commits from projects like Django and FastAPI, 2 drew a false alarm (0.8%).',
-      'Five other developers have opened issues or pull requests on it, and two of their fixes are merged.',
+      'Five other developers have sent it pull requests, and all seven are merged.',
     ],
     open: [
       '21 of 21 is a tuned result. On the first pass over the same pull requests, 31 of its 52 errors were false alarms.',
