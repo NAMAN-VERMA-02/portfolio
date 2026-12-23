@@ -10,6 +10,7 @@ The design comes from photoelasticity. Clear plastic looks plain until you load 
 
 - **Press and hold the portrait.** It comes apart into tens of thousands of grains, then comes back as a different photo.
 - **Scroll into the press.** My name stands in glass on a hydraulic press. Scrolling lowers it, and a click slams it.
+- **Lean on the glass bar.** One AI agent's run, with a pin pressing on each of the four places it can fail. The colours are worked out per pixel from the stress each contact puts into the bar, and your cursor is a fifth load.
 - **Follow the wheel.** The scrollbar is a disc with my name on it. It turns once for every screen you scroll, rests when you stop, and lands after my name in the footer as the full stop. Drag it to scrub, click it to go back up.
 - **Open a project.** Its name and demo move across to the new page, and Back returns you to the same spot.
 - **Type in the contact form.** Every key lands on the glass letter.
@@ -45,7 +46,7 @@ Every project has a page with a working demo, and the page is made of what the p
 React 18, Vite, three.js, Lenis and plain CSS. The contact form is a Vercel function that sends mail through Resend.
 
 ```
-src/gl/          portrait, press and letter scenes, with their shaders and shared palette
+src/gl/          portrait, press, glass bar and letter scenes, with their shaders and shared palette
 src/worlds/      one demo per project (pibt.js is a small robot planner, with a test)
 src/components/  hero, press, wheel, cursor, decrypting text, case study, footer, ...
 src/data/        all content: projects, pull requests, photos, profile, replay data for two demos
@@ -61,14 +62,15 @@ public/portraits/  cut-outs, each with a map of depth and distance from the outl
 ```bash
 npm install
 npm run dev
-npm test        # the robot planner never lets two robots collide
+npm test        # no two robots collide; only real fixes count as merged fixes
 npm run build
 ```
 
 ## Change things
 
 - **Add a project:** add an object to `src/data/projects.js`. It gets a row and its own page. Set `world: true` and add a demo in `src/worlds/` to give it a section on the home page; a project without a section lists its demo in `src/pages/ProjectPage.jsx`. Its material goes in `src/styles/case.css`.
-- **Merged pull requests:** the list updates itself from GitHub's search API. If GitHub doesn't answer, the checked list in `src/data/openSource.js` stays.
+- **Merged pull requests:** the list updates itself from GitHub's search API. If GitHub doesn't answer, the checked list in `src/data/openSource.js` stays. Pull requests to friends' repositories, or that only list one of my projects somewhere, are left out.
+- **Titles and link previews:** `src/data/meta.js`. The build writes one HTML file per page, so a shared project link shows that project. The preview pictures in `public/og/` are 1200 × 630 screenshots of the pages, so retake one when its page changes.
 - **Contact form:** set `RESEND_API_KEY` (and optionally `CONTACT_TO`) in Vercel. Without a key, the form tells the visitor to email me instead.
 
 ## Accessibility
