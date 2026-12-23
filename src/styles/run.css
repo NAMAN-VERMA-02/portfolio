@@ -1,0 +1,38 @@
+/* one agent, four loads */
+.run { position: relative; height: 320vh; }
+.run__stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding-block: clamp(84px, 12vh, 124px) clamp(1.6rem, 5vh, 3.4rem); }
+.run canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; pointer-events: none; }
+.run.is-live canvas { opacity: 1; }
+.run__head, .run__steps { position: relative; }
+.run__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .8rem 3rem; }
+.run__head h2 { max-width: 15ch; }
+.run__head p { max-width: 27ch; color: var(--mut); padding-bottom: .3rem; }
+.run__bar { position: relative; align-self: end; height: clamp(84px, 19vh, 200px); margin-bottom: clamp(3.4rem, 10vh, 6.4rem); touch-action: pan-y; }
+.run:not(.is-live) .run__bar { background: var(--raise); }
+.run__steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.2rem, 2.6vw, 3rem); }
+.run__steps li { display: grid; align-content: start; gap: .55rem; line-height: 1.36; opacity: .42; transition: opacity .5s; }
+.run__steps li.is-done { opacity: .74; }
+.run__steps li.is-on, .run__steps li:hover, .run__steps li:focus-within { opacity: 1; }
+.run__steps h3 { font-size: clamp(1.4rem, 2.1vw, 2.1rem); }
+.run__steps p { color: var(--mut); }
+.run__steps .run__catch { color: var(--fg); }
+.run__tool { display: inline-block; margin-right: .4em; font-weight: 700; text-decoration-thickness: 1.5px; }
+.run__tool--wirecheck, .run__tool--mcpfuzz { font-family: var(--mono); letter-spacing: -.04em; }
+.run__tool--capproof { font-family: var(--serif); font-weight: 400; font-size: 1.16em; line-height: 1; }
+.run__tool--agentreplay { font-weight: 800; font-stretch: 112%; }
+
+@media (max-width: 999px) {
+  .run__head h2 { font-size: clamp(2rem, 8.8vw, 3.4rem); }
+  .run__bar { height: clamp(84px, 17vh, 150px); }
+  .run__steps li { grid-area: 1 / 1; opacity: 0; pointer-events: none; font-size: 1.12rem; }
+  .run__steps { grid-template-columns: minmax(0, 1fr); }
+  .run__steps li.is-done { opacity: 0; }
+  .run__steps li.is-on { opacity: 0; }
+  .run__steps li.is-now { opacity: 1; pointer-events: auto; }
+  .run__steps h3 { font-size: 1.7rem; }
+}
+@media (max-height: 760px) and (min-width: 1000px) { .run__head h2 { max-width: none; font-size: clamp(2rem, 3.6vw, 3.4rem); } .run__head p { max-width: none; } }
+.run.is-still { height: auto; }
+.is-still .run__stage { position: relative; height: auto; min-height: 100svh; }
+@media (max-width: 999px) { .is-still .run__steps li { grid-area: auto; opacity: 1; pointer-events: auto; } .is-still .run__bar { margin-top: 9rem; } }
+.is-still .run__steps li { opacity: 1; }

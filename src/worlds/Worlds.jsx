@@ -39,7 +39,7 @@ export default function Worlds() {
   }, []);
 
   // the wrapper ends the sticky stack, so the last project scrolls away with it
-  return <div className="worlds" id="work" ref={stack}>{projects.filter((p) => p.world).map((p) => {
+  return <div className="worlds" ref={stack}>{projects.filter((p) => p.world).map((p) => {
     const Demo = demos[p.slug];
     return (
       <article key={p.slug} className={`world world--${p.slug}`} data-section={p.title} data-tone={p.tone} style={paint(p)}>
