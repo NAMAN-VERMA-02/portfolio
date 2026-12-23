@@ -2,7 +2,7 @@
 
 ![The home page: Naman in a green overshirt, surrounded by bands of colour](public/images/og.jpg)
 
-**Live:** https://portfolio-naman-fbbb.vercel.app
+**Live:** https://naman-verma-dev.vercel.app
 
 The design comes from photoelasticity. Clear plastic looks plain until you load it; between two polarisers, the stress shows up as bands of colour. My projects are about putting software under load, so the site works the same way: it stays neutral until you press on something.
 

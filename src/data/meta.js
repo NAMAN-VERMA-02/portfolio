@@ -3,7 +3,7 @@ import { profile } from './profile.js';
 
 // Title, description and link preview of every page. The app uses the titles; the build writes the rest into one HTML
 // file per page (see vite.config.js), because LinkedIn, WhatsApp and most crawlers never run the JavaScript.
-export const site = 'https://portfolio-naman-fbbb.vercel.app';
+export const site = 'https://naman-verma-dev.vercel.app';
 const page = (path, title, about, image, more) => ({ path, title, about, image, ...more });
 
 export const pages = [
