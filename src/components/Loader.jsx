@@ -1,14 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { reduced } from '../lib/motion.js';
 import { setIntro, stageReady } from '../lib/ready.js';
 import Decrypt from './Decrypt.jsx';
 import Wheel from './Wheel.jsx';
 
 // Covers the page while the portrait loads, then its wheel rolls to the edge and becomes the scroller.
-// Once per tab, home page only, never longer than 3 s, and never in front of a link to a section.
+// Once per tab, home page only, gone 3.5 s after the page was opened, and never in front of a link to a section.
 function first() {
   try {
-    return !(reduced || location.pathname !== '/' || location.hash || sessionStorage.getItem('nv-seen'));
+    return !(reduced || performance.now() > 3000 || location.pathname !== '/' || location.hash || sessionStorage.getItem('nv-seen'));
   } catch {
     return false;
   }
@@ -23,11 +23,11 @@ export default function Loader() {
     return on ? 'on' : 'gone';
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (phase !== 'on') return undefined;
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     let live = true;
-    Promise.race([Promise.all([stageReady, wait(1300)]), wait(3000)]).then(async () => {
+    Promise.race([Promise.all([stageReady, wait(1300)]), wait(3500 - performance.now())]).then(async () => {
       if (!live) return;
       try { sessionStorage.setItem('nv-seen', '1'); } catch { /* shows again next time */ }
       const dock = document.querySelector('.roller').getBoundingClientRect();

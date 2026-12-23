@@ -21,6 +21,7 @@ export default function Hero() {
   const load = useRef(0);
   const holding = useRef(false);
   const [live, setLive] = useState(false);
+  const [ready, setReady] = useState(false);
   const [beat, setBeat] = useState(0);
   const [held, setHeld] = useState(0);
   const fixes = useMerged();
@@ -33,6 +34,7 @@ export default function Hero() {
       markReady();
       return undefined;
     }
+    const opened = performance.now();
     const cellsFile = fetch('/portraits/cells.bin').then((r) => r.arrayBuffer());
     import('../gl/PortraitScene.js').then(async ({ PortraitScene }) => {
       const cells = new Uint8Array(await cellsFile);
@@ -72,9 +74,11 @@ export default function Hero() {
       if (dead) { scene.dispose(); return; }
       const ro = new ResizeObserver(place);
       ro.observe(canvas.current);
-      // the first thing you see is the portrait pulling itself together
-      const arriving = scrollY < innerHeight * 0.2;
-      if (!arriving) markSettled();
+      // the first thing you see is the portrait pulling itself together, unless a slow load has already shown the photo
+      const arriving = scrollY < innerHeight * 0.2 && (!introDone() || performance.now() - opened < 1500);
+      const settled = () => { markSettled(); setReady(true); };
+      if (!arriving) settled();
+      let began = 0;
       let slow = 0, quality = 1, outVar = -1;
       let face = 0, burst = arriving ? 1 : 0, phase = arriving ? 'arrive' : 'rest', hover = 0, seen = true, shown = -1, lastBeat = -1;
       const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
@@ -103,11 +107,12 @@ export default function Hero() {
           }
         }
         if (phase === 'arrive') {
-          burst = Math.max(0, burst - dt * (introDone() ? 0.62 : 0));
+          // by the clock, not by frames: a slow machine draws fewer steps but still finishes on time
+          if (introDone()) burst = clamp(1 - (performance.now() - (began ||= performance.now())) / 1600);
           if (burst === 0) {
             phase = 'rest';
             FACES.slice(1).forEach((f) => scene.load(f).catch(() => {}));
-            markSettled();
+            settled();
           }
         }
         if (phase === 'form') {
@@ -188,7 +193,7 @@ export default function Hero() {
   };
 
   return (
-    <section ref={root} className={`hero ${live ? 'is-live' : ''} ${reduced ? 'is-still' : ''}`} data-section="Naman Verma" data-tone="hero">
+    <section ref={root} className={`hero ${live ? 'is-live' : ''} ${ready ? 'is-ready' : ''} ${reduced ? 'is-still' : ''}`} data-section="Naman Verma" data-tone="hero">
       <div className="hero__stage">
         <img className="hero__photo" src="/portraits/studio.webp" width="720" height="900" alt="Naman Verma, seated, in a green overshirt and glasses" fetchpriority="high" />
         {!reduced && (
