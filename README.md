@@ -10,7 +10,8 @@ The design comes from photoelasticity. Clear plastic looks plain until you load 
 
 - **Press and hold the portrait.** It comes apart into tens of thousands of grains, then comes back as a different photo.
 - **Scroll into the press.** My name stands in glass on a hydraulic press. Scrolling lowers it, and a click slams it.
-- **Go inside the crack.** The press cracks the name, and the page goes in through the gap. An AI agent's four failures are painted across the walls, and each line only reads right from the one spot where the camera stops. As in real broken glass, the surface gets smoother the closer you are to where the break began. The one with the lamp walks only as far as you scroll.
+- **Go inside the crack.** The press cracks the name, and the page goes in through the gap. An AI agent's four failures happen in front of you: the floor drops away, light floods past the cap, the walls close in, a step goes missing. Press and hold to hit the glass, and the tool built for that failure puts it right. The mouse is a torch, and some notes only show in its light. **Play the film** runs it by itself in under a minute; sound is off until you ask for it.
+- **Look at the walls.** Each line only reads right from the one spot where the camera stops. As in real broken glass, the surface gets smoother the closer you are to where the break began.
 - **Follow the wheel.** The scrollbar is a disc with my name on it. It turns once for every screen you scroll, rests when you stop, and lands after my name in the footer as the full stop. Drag it to scrub, click it to go back up.
 - **Open a project.** Its name and demo move across to the new page, and Back returns you to the same spot.
 - **Type in the contact form.** Every key lands on the glass letter.
@@ -54,7 +55,7 @@ src/data/        all content: projects, pull requests, photos, profile, replay d
 src/lib/         one animation loop, section positions, loading order, theme, hashing
 src/styles/      case.css holds the thirteen materials, worlds.css the home page sections
 src/router.jsx   pages, and what travels between them
-tools/           renders public/film: what the press and the crack show when there is no 3D
+tools/           renders public/film: the press and the whole crack film as pictures, for browsers without 3D
 public/3d/       meshes modelled in Blender, gzipped; each vertex stores how thin or how shaded it is
 public/portraits/  cut-outs, each with a map of depth and distance from the outline
 ```
