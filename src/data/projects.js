@@ -1,6 +1,6 @@
 // Order here is the order on the site. `world` gives the project its own section on the home page;
 // `ink`, `paper` and `accent` colour its case study. Every number comes from the project's own README or results;
-// `figures` repeats the ones from `held` that are worth reading from across the room.
+// `figures` repeats the ones from `held` that are worth reading from across the room. No `repo` means the code is private.
 const gh = (r) => `https://github.com/NAMAN-VERMA-02/${r}`;
 
 export const projects = [
@@ -124,6 +124,23 @@ export const projects = [
     figures: [['500', 'robots on one floor'], ['1.48 ms', 'to plan a step, on average'], ['0', 'collisions in the benchmark runs']],
     held: ['500 robots planned in 1.48 ms per step on average.', 'Every step is checked for collisions. Benchmarks ran 1,000 steps on three seeds per map with none.'],
     open: ['It is a simulation. No real robot has run it.'],
+  },
+  {
+    slug: 'just-a-page', title: 'Just a page', world: true, kind: 'Scroll story', date: 'Dec 2026',
+    line: 'A white page whose full stop is a hole. Scroll, and you fall in.',
+    intro: 'The page says “Just a page.” and nothing else. Its full stop is a hole into a deep stepwell, and scrolling drops you down it. The story is painted across the walls and stairs, and each line only reads right from the one spot where you stop.',
+    tech: ['WebGL2', 'GLSL', 'JavaScript', 'HTML'],
+    live: 'https://just-a-page-andar.vercel.app', image: '/images/just-a-page.webp', paper: '#ffffff', ink: '#0e0b09', accent: '#cf1f18', tone: 'light',
+    why: 'Most 3D pages lay ordinary text over a scene. I wanted the words to belong to the place, so you have to be standing somewhere to read them.',
+    built: [
+      'One HTML file and one shader that draws the well, the stairs, the water and a girl in red. No libraries.',
+      'Eleven lines painted across the walls from the exact spot where the camera stops. Move on and they come apart.',
+      'Each frame is drawn small and sharpened with the frames before it, so a laptop with built-in graphics can keep up.',
+      'A film of the same fall, rendered beforehand, for browsers that have no 3D or lose it halfway.',
+    ],
+    figures: [['1', 'shader, and no libraries'], ['11', 'lines painted across the walls'], ['60', 'frames a second, roughly, on my 8 GB laptop']],
+    held: ['Runs at about 60 frames a second in Chrome on my 8 GB laptop.', 'With 3D switched off, the film takes over and the story still reads to the end.'],
+    open: ['Never tried on a real phone, in Safari or in Firefox.', 'Nobody else has tested it yet.'],
   },
   {
     slug: 'slotwise', title: 'slotwise', kind: 'Simulation', date: 'Dec 2026',

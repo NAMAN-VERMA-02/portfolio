@@ -11,9 +11,10 @@ import Mcpfuzz from './Mcpfuzz.jsx';
 import Agentreplay from './Agentreplay.jsx';
 import Snapfind from './Snapfind.jsx';
 import Swarmgrid from './Swarmgrid.jsx';
+import JustAPage from './JustAPage.jsx';
 import '../styles/worlds.css';
 
-export const demos = { wirecheck: Wirecheck, capproof: Capproof, tokentax: Tokentax, mcpfuzz: Mcpfuzz, agentreplay: Agentreplay, snapfind: Snapfind, swarmgrid: Swarmgrid };
+export const demos = { wirecheck: Wirecheck, capproof: Capproof, tokentax: Tokentax, mcpfuzz: Mcpfuzz, agentreplay: Agentreplay, snapfind: Snapfind, swarmgrid: Swarmgrid, 'just-a-page': JustAPage };
 export const paint = (p) => ({ '--paper': p.paper, '--ink': p.ink, '--accent': p.accent });
 
 export default function Worlds() {
@@ -39,7 +40,7 @@ export default function Worlds() {
   }, []);
 
   // the wrapper ends the sticky stack, so the last project scrolls away with it
-  return <div className="worlds" ref={stack}>{projects.filter((p) => p.world).map((p) => {
+  return <div id="work" className="worlds" ref={stack}>{projects.filter((p) => p.world).map((p) => {
     const Demo = demos[p.slug];
     return (
       <article key={p.slug} className={`world world--${p.slug}`} data-section={p.title} data-tone={p.tone} style={paint(p)}>
@@ -54,7 +55,7 @@ export default function Worlds() {
             <div className="row">
               <Link to={`/work/${p.slug}`} className="wbtn wbtn--fill">How I built it</Link>
               {p.live && <a className="wbtn" href={p.live} target="_blank" rel="noreferrer">Open it live</a>}
-              <a className="wbtn" href={p.repo} target="_blank" rel="noreferrer">Code</a>
+              {p.repo && <a className="wbtn" href={p.repo} target="_blank" rel="noreferrer">Code</a>}
             </div>
           </div>
           <div className="world__demo" data-carry={`${p.slug}-demo`}><Demo wide /></div>

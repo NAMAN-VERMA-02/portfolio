@@ -74,6 +74,21 @@
   .world--swarmgrid .world__proof div { grid-template-columns: 1fr; gap: .1rem; }
   .world--swarmgrid .world__line { max-width: 21ch; }
 }
+@media (min-width: 1280px) and (min-height: 720px) {
+  /* just a page: the full stop is the window. --f is the size of the headline; the window starts where its full stop would stand */
+  .world--just-a-page .world__in { --f: min(11.2vw, 21svh); --base: 13svh; position: relative; display: block; height: 100svh; max-width: none; padding: 0; }
+  .world--just-a-page .world__text { position: absolute; inset: 0; display: block; }
+  .world--just-a-page .world__text > * { position: absolute; }
+  .world--just-a-page h3 { left: var(--gut); bottom: calc(var(--base) - .05 * var(--f)); font-size: var(--f); white-space: nowrap; }
+  .world--just-a-page h3 .decrypt__en > span:first-child { display: block; }
+  .world--just-a-page h3 .decrypt__en > span:last-child .word::after { visibility: hidden; }
+  .world--just-a-page .world__line { left: var(--gut); top: 108px; width: calc(2.6 * var(--f)); max-width: none; }
+  .world--just-a-page .world__proof, .world--just-a-page .world__text .row { right: var(--gut-r); width: 15.5rem; }
+  .world--just-a-page .world__proof { bottom: calc(var(--base) + 9rem); }
+  .world--just-a-page .world__proof div { grid-template-columns: 1fr; gap: .1rem; }
+  .world--just-a-page .world__text .row { bottom: var(--base); }
+  .world--just-a-page .world__demo { position: absolute; bottom: var(--base); left: calc(var(--gut) + 2.67 * var(--f)); width: min(76svh, 100vw - var(--gut) - var(--gut-r) - 2.67 * var(--f) - 18rem); }
+}
 
 /* wirecheck: an agent session */
 .world--wirecheck { --top: #10151d; background: radial-gradient(120% 90% at 85% 10%, #1a2230, transparent 60%), var(--paper); }
@@ -215,6 +230,16 @@
 .sg__bar label { display: flex; align-items: center; gap: .7rem; }
 .sg__bar b { min-width: 1.8em; font-variant-numeric: tabular-nums; }
 .sg input { width: clamp(120px, 14vw, 220px); height: 44px; accent-color: #d95b3d; }
+
+/* just a page: white, and its full stop is a hole */
+.world--just-a-page h3, .world--just-a-page .case__head h1 { font-weight: 800; letter-spacing: -.055em; line-height: .8; }
+.world--just-a-page h3 .decrypt__en > span:last-child .word::after, .world--just-a-page h1 .decrypt__en > span:last-child .word::after { content: ''; display: inline-block; width: .17em; height: .17em; margin-left: .07em; background: currentColor; }
+.jp { display: block; aspect-ratio: 1; }
+.jp__hole { display: block; height: 100%; background: #0e0b09; clip-path: inset(calc(100% - var(--dot)) calc(100% - var(--dot)) 0 0); transition: clip-path 1.5s cubic-bezier(.19, 1, .22, 1); --dot: calc(.17 * var(--f, 100px)); }
+.jp.is-open .jp__hole { clip-path: inset(0); }
+.jp__hole > * { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s .1s; }
+.jp.is-open .jp__hole > * { opacity: 1; }
+.jp:focus-visible { outline-width: 3px; }
 @media (max-width: 640px) {
   .ar__track { padding: .7rem; } .ar__track ol { gap: .45rem; } .ar__track li { padding: .3rem .2rem; } .ar__track code { font-size: .72rem; letter-spacing: -.03em; }
   .sf__wall { grid-template-columns: repeat(10, minmax(0, 1fr)); } .sf__wall i { aspect-ratio: 1; } .sf__wall s:nth-child(3) { display: none; }

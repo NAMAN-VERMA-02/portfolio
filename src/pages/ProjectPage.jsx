@@ -29,7 +29,7 @@ export default function ProjectPage({ project: p }) {
             <p>{p.intro}</p>
             <div className="row">
               {p.live && <a className="wbtn wbtn--fill" href={p.live} target="_blank" rel="noreferrer">Open it live</a>}
-              <a className={`wbtn ${p.live ? '' : 'wbtn--fill'}`} href={p.repo} target="_blank" rel="noreferrer">Code on GitHub</a>
+              {p.repo && <a className={`wbtn ${p.live ? '' : 'wbtn--fill'}`} href={p.repo} target="_blank" rel="noreferrer">Code on GitHub</a>}
             </div>
           </div>
           <dl className="case__facts">

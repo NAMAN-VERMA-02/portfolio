@@ -2,7 +2,7 @@
 .case { position: relative; overflow: clip; }
 /* --em: how wide the name is in its own lettering, so it can fill the page */
 .world--wirecheck { --em: 4.75; } .world--capproof { --em: 3.9; } .world--tokentax { --em: 3.8; } .world--mcpfuzz { --em: 3.7; } .world--agentreplay { --em: 5.8; } .world--snapfind { --em: 4; }
-.world--swarmgrid { --em: 5.45; } .world--slotwise { --em: 2.95; } .world--loadwise { --em: 4.75; } .world--tabletap { --em: 4.2; } .world--setu { --em: 2.6; } .world--abhed { --em: 2.8; }
+.world--swarmgrid { --em: 5.45; } .world--just-a-page { --em: 4.75; } .world--slotwise { --em: 2.95; } .world--loadwise { --em: 4.75; } .world--tabletap { --em: 4.2; } .world--setu { --em: 2.6; } .world--abhed { --em: 2.8; }
 
 .case__head { padding-top: clamp(6.4rem, 14vh, 9rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.4rem, 4vh, 2.8rem); max-width: none; }
 .case__head h1 { justify-self: start; font-size: min(calc((100vw - var(--gut) - var(--gut-r)) / var(--em)), 43vh); font-weight: 800; line-height: .86; letter-spacing: -.036em; white-space: nowrap; }
@@ -146,6 +146,17 @@
 .world--swarmgrid .figures dd { font-size: clamp(2.4rem, 3.9vw, 4rem); }
 .world--swarmgrid .figures dt { max-width: 15ch; }
 
+/* just a page: big plain type on white, every point marked by a full stop; what isn't there yet is down the hole */
+.world--just-a-page .case__demo .jp { width: min(100%, 82svh); margin-inline: auto; }
+.world--just-a-page .story__part { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.2rem clamp(1.6rem, 4vw, 4.6rem); padding-block: clamp(2.4rem, 7vh, 4.6rem); }
+.world--just-a-page .story h2 { font-size: clamp(2.6rem, 5.2vw, 5.2rem); font-weight: 800; letter-spacing: -.055em; line-height: .88; }
+.world--just-a-page .story li { display: grid; grid-template-columns: .5rem minmax(0, 1fr); gap: 1.1rem; font-size: 1.1em; }
+.world--just-a-page .story li::before { content: ''; width: .5rem; height: .5rem; margin-top: .62em; background: #cf1f18; }
+.world--just-a-page .figures dd { letter-spacing: -.055em; }
+.world--just-a-page .story__open { padding: clamp(1.6rem, 5vw, 4.6rem); background: #0e0b09; color: #f6e3c5; }
+
+.world--just-a-page .case__head h1 { line-height: 1.02; margin-bottom: -.06em; }
+
 /* slotwise: the instrument panel from its own page */
 .world--slotwise .story__sheet { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); border: 2px solid #191917; background: #fafaf7; }
 .world--slotwise .story__part { padding: clamp(1.3rem, 2.6vw, 2.4rem); }
@@ -205,7 +216,7 @@
   .case__facts { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .case__lead, .case__facts, .world--tokentax .story__part, .world--agentreplay .story__sheet, .world--swarmgrid .story__part, .world--loadwise .story__sheet, .world--tabletap .story__sheet, .world--abhed .story__part { grid-template-columns: minmax(0, 1fr); }
+  .case__lead, .case__facts, .world--tokentax .story__part, .world--agentreplay .story__sheet, .world--swarmgrid .story__part, .world--just-a-page .story__part, .world--loadwise .story__sheet, .world--tabletap .story__sheet, .world--abhed .story__part { grid-template-columns: minmax(0, 1fr); }
   .case__facts div { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; }
   .world--mcpfuzz .story__sheet, .world--slotwise .story__sheet, .world--setu .story__sheet { display: block; }
   .world--mcpfuzz .story__sheet { background: #0a0d11; } .world--mcpfuzz .story__sheet::before { display: none; } .world--mcpfuzz .story__part + .story__part { border-top: 1px solid #2a2f36; }

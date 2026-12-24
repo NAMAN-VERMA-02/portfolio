@@ -29,6 +29,7 @@ export const hindi = {
   agentreplay: 'एजेंटरीप्ले',
   snapfind: 'स्नैपफ़ाइंड',
   swarmgrid: 'स्वॉर्मग्रिड',
+  'Just a page': 'बस एक पन्ना',
   slotwise: 'स्लॉटवाइज़',
   loadwise: 'लोडवाइज़',
   TableTap: 'टेबलटैप',

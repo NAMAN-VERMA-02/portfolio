@@ -22,7 +22,7 @@ export function head(p) {
   const url = site + (p.path === '/' ? '/' : p.path), image = site + p.image;
   const person = { '@type': 'Person', name: profile.name, url: `${site}/`, email: `mailto:${profile.email}`, sameAs: [profile.github, profile.linkedin], affiliation: { '@type': 'CollegeOrUniversity', name: 'KIET Group of Institutions' } };
   const data = p.project
-    ? { '@context': 'https://schema.org', '@type': 'SoftwareSourceCode', name: p.project.title, description: p.project.intro, codeRepository: p.project.repo, url, image, author: person }
+    ? { '@context': 'https://schema.org', '@type': p.project.repo ? 'SoftwareSourceCode' : 'CreativeWork', name: p.project.title, description: p.project.intro, codeRepository: p.project.repo, url, image, author: person }
     : { '@context': 'https://schema.org', ...person };
   return [
     `<title>${esc(p.title)}</title>`,
@@ -46,7 +46,7 @@ const list = (title, items) => `<h2>${title}</h2><ul>${items.map((t) => `<li>${e
 export function plain(p) {
   const w = p.project;
   const body = w
-    ? `<p>${esc(w.intro)}</p>${list('The problem', [w.why])}${list('What I built', w.built)}${list('What held', w.held)}${list('Not tested or not there yet', w.open)}<p>${link(w.repo, 'Code on GitHub')}${w.live ? ` · ${link(w.live, 'Open it live')}` : ''} · ${link('/', 'Naman Verma')}</p>`
+    ? `<p>${esc(w.intro)}</p>${list('The problem', [w.why])}${list('What I built', w.built)}${list('What held', w.held)}${list('Not tested or not there yet', w.open)}<p>${[w.repo && link(w.repo, 'Code on GitHub'), w.live && link(w.live, 'Open it live'), link('/', 'Naman Verma')].filter(Boolean).join(' · ')}</p>`
     : `<ul>${projects.map((q) => `<li>${link(`/work/${q.slug}`, q.title)}: ${esc(q.line)}</li>`).join('')}</ul><p>${link(`mailto:${profile.email}`, profile.email)} · ${link(profile.github, 'GitHub')} · ${link(profile.linkedin, 'LinkedIn')} · ${link(profile.cv, 'Résumé')}</p>`;
   return `<h1>${esc(w ? w.title : p.title)}</h1><p>${esc(p.about)}</p>${body}`;
 }
