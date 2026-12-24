@@ -12,6 +12,19 @@ export const setIntro = (on) => { lifted = !on; };
 let settle;
 let queue = new Promise((r) => { settle = r; });
 export const markSettled = () => settle();
+// A browser short of memory can refuse 3D for a moment, so ask a few times. `meanwhile` runs at the first refusal.
+export async function patiently(make, meanwhile = () => {}) {
+  for (const wait of [900, 2500, 6000]) {
+    try {
+      return make();
+    } catch {
+      meanwhile();
+      await new Promise((r) => { setTimeout(r, wait); });
+    }
+  }
+  return make();
+}
+
 export function whenNeeded(el, load) {
   const small = innerWidth < 800;
   let begun = false;

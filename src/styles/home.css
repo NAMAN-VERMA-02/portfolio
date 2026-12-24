@@ -5,6 +5,9 @@
 .is-live .hero__canvas { opacity: 1; }
 .hero__photo { position: absolute; left: 50%; bottom: 0; height: 93%; width: auto; max-width: none; translate: -50% 0; -webkit-mask: linear-gradient(#000 68%, transparent 96%); mask: linear-gradient(#000 68%, transparent 96%); }
 .is-live .hero__photo { visibility: hidden; }
+/* no 3D: the photo steps back while the words speak */
+.is-flat .hero__photo { opacity: calc(1 - var(--apart, 0) * .84); scale: calc(1 + var(--apart, 0) * .12); transform-origin: 50% 30%; }
+.is-flat .hero__canvas, .is-flat .hero__meter { display: none; }
 .hero__open { position: absolute; inset: 0; pointer-events: none; }
 .hero__open > :not(.name) { opacity: calc(1 - var(--out, 0)); }
 .hero__open a, .hero__open button { pointer-events: auto; }

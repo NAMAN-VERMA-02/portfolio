@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { clamp, damp, easeOff, onFrame, pointer, ramp, reduced } from '../lib/motion.js';
 import { isLight } from '../lib/theme.js';
-import { introDone, markReady, markSettled } from '../lib/ready.js';
+import { introDone, markReady, markSettled, patiently } from '../lib/ready.js';
 import { Link } from '../router.jsx';
 import { profile } from '../data/profile.js';
 import { findProject } from '../data/projects.js';
@@ -11,6 +11,8 @@ import ElasticName from './ElasticName.jsx';
 
 const and = new Intl.ListFormat('en-GB');
 const FACES = ['studio', 'dp', 'event'];
+// which of the hero's five moments p, the way through the section, is in
+const beatAt = (p) => (p < 0.2 ? 0 : p < 0.3 ? 1 : p < 0.6 ? 2 : p < 0.74 ? 3 : 4);
 
 // One sticky stage. Scrolling loads the portrait until it comes apart, then it re-forms as the next one.
 // Holding it does the same on the spot.
@@ -22,6 +24,7 @@ export default function Hero() {
   const holding = useRef(false);
   const [live, setLive] = useState(false);
   const [ready, setReady] = useState(false);
+  const [flat, setFlat] = useState(false); // no 3D here, or it was taken away
   const [beat, setBeat] = useState(0);
   const [held, setHeld] = useState(0);
   const fixes = useMerged();
@@ -42,12 +45,15 @@ export default function Hero() {
       const small = innerWidth < 800;
       let scene;
       try {
-        scene = new PortraitScene(canvas.current, cells, small ? { rows: 210 } : {});
+        scene = await patiently(() => new PortraitScene(canvas.current, cells, small ? { rows: 210 } : {}), () => {
+          markReady(); // no WebGL for now: the photo underneath stays, and the words follow the scroll without it
+          markSettled();
+          if (!dead) setFlat(true);
+        });
       } catch {
-        markReady(); // no WebGL: the still photo underneath stays
-        markSettled();
         return;
       }
+      if (dead) { scene.dispose(); return; }
       const u = scene.u;
       await Promise.all([scene.slot('A', FACES[0]), scene.slot('B', 'campus')]).catch(() => {});
       if (dead) { scene.dispose(); return; }
@@ -150,7 +156,7 @@ export default function Hero() {
           shown = pct;
           meter.current.textContent = Math.min(100, pct);
         }
-        const b = p < 0.2 ? 0 : p < 0.3 ? 1 : p < 0.6 ? 2 : p < 0.74 ? 3 : 4;
+        const b = beatAt(p);
         if (b !== lastBeat) {
           lastBeat = b;
           setBeat(b);
@@ -161,8 +167,9 @@ export default function Hero() {
       scene.render();
       setLive(true);
       markReady();
-      const lost = (e) => { e.preventDefault(); setLive(false); };
-      canvas.current.addEventListener('webglcontextlost', lost);
+      setFlat(false);
+      canvas.current.addEventListener('webglcontextlost', (e) => { e.preventDefault(); setLive(false); setFlat(true); });
+      canvas.current.addEventListener('webglcontextrestored', () => { if (!dead) { setLive(true); setFlat(false); } });
       cleanup = () => {
         off();
         ro.disconnect();
@@ -181,6 +188,20 @@ export default function Hero() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!flat) return undefined;
+    let was = -1;
+    return onFrame(() => {
+      const r = root.current.getBoundingClientRect();
+      if (r.bottom < 0) return;
+      const p = clamp(-r.top / (r.height - innerHeight)), out = Math.round(ramp(p, 0.07, 0.2) * 100) / 100, b = beatAt(p);
+      root.current.style.setProperty('--out', out);
+      root.current.style.setProperty('--apart', Math.round(ramp(p, 0.05, 0.3) * 100) / 100);
+      load.current = ramp(p, 0.02, 0.2);
+      if (b !== was) setBeat((was = b));
+    });
+  }, [flat]);
+
   const press = (e) => {
     if (e.button > 0) return;
     pointer.x = e.clientX;
@@ -189,7 +210,7 @@ export default function Hero() {
   };
 
   return (
-    <section ref={root} className={`hero ${live ? 'is-live' : ''} ${ready ? 'is-ready' : ''} ${reduced ? 'is-still' : ''}`} data-section="Naman Verma" data-tone="hero">
+    <section ref={root} className={`hero ${live ? 'is-live' : ''} ${flat ? 'is-flat' : ''} ${ready ? 'is-ready' : ''} ${reduced ? 'is-still' : ''}`} data-section="Naman Verma" data-tone="hero">
       <div className="hero__stage">
         <img className="hero__photo" src="/portraits/studio.webp" width="720" height="900" alt="Naman Verma, seated, in a green overshirt and glasses" fetchpriority="high" />
         {!reduced && (

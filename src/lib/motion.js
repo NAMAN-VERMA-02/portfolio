@@ -32,14 +32,16 @@ export function onFrame(f) {
   return () => subs.delete(f);
 }
 
-// For scenes that can draw fewer pixels: steps down only after a sustained slow spell, never because of one hiccup.
-export function easeOff(set) {
-  let slow = 0, q = 1;
+// For scenes that can draw fewer pixels: steps down only after a sustained slow spell, never because of one hiccup, and
+// tries the next step up again after ten good seconds, less and less often.
+export function easeOff(set, least = 0.49) {
+  let slow = 0, good = 0, wait = 10, q = 1;
   return (dt) => {
     slow = dt > 0.024 ? slow + 1 : Math.max(0, slow - 0.5);
-    if (slow <= 24 || q <= 0.5) return;
-    slow = 0;
-    set((q -= 0.17));
+    good = slow ? 0 : good + dt;
+    if (slow > 24 && q - 0.17 >= least) set((q -= 0.17));
+    else if (good > wait && q < 1) { set((q += 0.17)); wait *= 2; } else if (slow <= 24) return;
+    slow = good = 0;
   };
 }
 

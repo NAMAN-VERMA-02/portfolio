@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { clamp, damp, easeOff, lerp, onFrame, pointer, ramp, reduced } from '../lib/motion.js';
-import { whenNeeded } from '../lib/ready.js';
+import { patiently, whenNeeded } from '../lib/ready.js';
 import { isLight, useLight } from '../lib/theme.js';
 import { film } from '../gl/film.js';
 import Cracked from './Cracked.jsx';
 import Decrypt from './Decrypt.jsx';
 
 const FRAMES = 24;
+// framed as the camera frames it: the full width, or on a very wide screen the middle 37% of the height; the rods run on past the picture
+const asFilmed = (w, h, W, H) => ({ s: Math.min(W / w, H / h / 0.374), stretch: true });
 // how far the platen is down at p, the way through the section. It stays down: Inside.jsx opens the crack from here.
 const pushOf = (p) => ramp(p, 0.06, 0.52);
 
@@ -29,9 +31,10 @@ export default function Press() {
       import('../gl/PressScene.js').then(async ({ PressScene }) => {
         if (dead) return;
         const el = canvas.current;
-        const s = new PressScene(el);
+        const s = await patiently(() => new PressScene(el), () => { if (!dead) setFlat(true); });
         await s.load();
         if (dead) { s.dispose(); return; }
+        setFlat(false);
         let sole = 3.4, hit = 0, shake = 0, seen = false, pressed = false, cx = 0, cy = 0;
         const frame = (t, dt) => {
           const r = root.current.getBoundingClientRect();
@@ -55,6 +58,7 @@ export default function Press() {
         const ease = easeOff((q) => { s.q = q; s.resize(el.clientWidth, el.clientHeight); });
         const lost = (e) => { e.preventDefault(); setLive(false); setFlat(true); };
         el.addEventListener('webglcontextlost', lost);
+        el.addEventListener('webglcontextrestored', () => { if (!dead) { setLive(true); setFlat(false); } });
         const size = () => { s.resize(el.clientWidth, el.clientHeight); frame(0, 0.016); };
         const ro = new ResizeObserver(size);
         ro.observe(el);
@@ -93,14 +97,16 @@ export default function Press() {
 
   useEffect(() => {
     if (!flat) return undefined;
-    const draw = film(still.current, `press-${light ? 'light' : 'dark'}`, FRAMES);
+    const draw = film(still.current, `press-${light ? 'light' : 'dark'}`, FRAMES, asFilmed);
     if (reduced) { draw(0.94); return undefined; }
-    let was = -1;
-    return onFrame(() => {
+    let down = 0, hit = 0;
+    slam.current = () => { hit = 0.35; };
+    return onFrame((_, dt) => {
       const r = root.current.getBoundingClientRect();
       if (r.top > innerHeight || r.bottom < 0) return;
-      const t = Math.round(pushOf(clamp(-r.top / (r.height - innerHeight))) * 100) / 100;
-      if (t !== was) draw((was = t));
+      hit -= dt;
+      const want = hit > 0 ? 1 : pushOf(clamp(-r.top / (r.height - innerHeight)));
+      draw((down = damp(down, want, hit > 0 ? 30 : 10, dt)));
     });
   }, [flat, light]);
 
