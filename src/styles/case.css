@@ -37,16 +37,16 @@
 .case__next:hover .decrypt { translate: 2vw 0; }
 
 /* each name in its own project's lettering */
-.world--wirecheck .case__head h1, .world--wirecheck.case__next .decrypt { font-family: var(--mono); font-weight: 600; letter-spacing: -.06em; }
-.world--mcpfuzz .case__head h1, .world--mcpfuzz.case__next .decrypt { font-family: var(--mono); font-weight: 700; letter-spacing: -.06em; }
-.world--capproof .case__head h1, .world--capproof.case__next .decrypt, .world--tokentax .case__head h1, .world--tokentax.case__next .decrypt, .world--tabletap .case__head h1, .world--tabletap.case__next .decrypt { font-family: var(--serif); font-weight: 400; letter-spacing: -.02em; }
-.world--agentreplay .case__head h1, .world--agentreplay.case__next .decrypt { font-stretch: 112%; text-shadow: 1px 1px #c4631f, 2px 2px #c4631f, 3px 3px #c4631f, 4px 4px #c4631f, 5px 5px #c4631f, 6px 6px #c4631f, 7px 7px #c4631f; }
-.world--snapfind .case__head h1, .world--snapfind.case__next .decrypt { background: #f4d444; color: #111113; padding: .1em .13em .02em; }
-.world--swarmgrid .case__head h1, .world--swarmgrid.case__next .decrypt { font-stretch: 118%; color: #c44a2f; }
-.world--slotwise .case__head h1, .world--slotwise.case__next .decrypt { font-stretch: 75%; letter-spacing: -.03em; }
-.world--loadwise .case__head h1, .world--loadwise.case__next .decrypt { font-stretch: 125%; color: #f2c230; }
-.world--setu .case__head h1, .world--setu.case__next .decrypt { font-stretch: 110%; }
-.world--abhed .case__head h1, .world--abhed.case__next .decrypt { color: #d9a441; }
+.world--wirecheck .case__head h1, .world--wirecheck:is(.case__next, .band) .decrypt { font-family: var(--mono); font-weight: 600; letter-spacing: -.06em; }
+.world--mcpfuzz .case__head h1, .world--mcpfuzz:is(.case__next, .band) .decrypt { font-family: var(--mono); font-weight: 700; letter-spacing: -.06em; }
+.world--capproof .case__head h1, .world--capproof:is(.case__next, .band) .decrypt, .world--tokentax .case__head h1, .world--tokentax:is(.case__next, .band) .decrypt, .world--tabletap .case__head h1, .world--tabletap:is(.case__next, .band) .decrypt { font-family: var(--serif); font-weight: 400; letter-spacing: -.02em; }
+.world--agentreplay .case__head h1, .world--agentreplay:is(.case__next, .band) .decrypt { font-stretch: 112%; text-shadow: 1px 1px #c4631f, 2px 2px #c4631f, 3px 3px #c4631f, 4px 4px #c4631f, 5px 5px #c4631f, 6px 6px #c4631f, 7px 7px #c4631f; }
+.world--snapfind .case__head h1, .world--snapfind:is(.case__next, .band) .decrypt { background: #f4d444; color: #111113; padding: .1em .13em .02em; }
+.world--swarmgrid .case__head h1, .world--swarmgrid:is(.case__next, .band) .decrypt { font-stretch: 118%; color: #c44a2f; }
+.world--slotwise .case__head h1, .world--slotwise:is(.case__next, .band) .decrypt { font-stretch: 75%; letter-spacing: -.03em; }
+.world--loadwise .case__head h1, .world--loadwise:is(.case__next, .band) .decrypt { font-stretch: 125%; color: #f2c230; }
+.world--setu .case__head h1, .world--setu:is(.case__next, .band) .decrypt { font-stretch: 110%; }
+.world--abhed .case__head h1, .world--abhed:is(.case__next, .band) .decrypt { color: #d9a441; }
 
 /* wirecheck: the case study is a pull request */
 .world--wirecheck .story__sheet { font: 400 clamp(.86rem, 1.06vw, 1.02rem)/1.55 var(--mono); counter-reset: line 20; border: 1px solid #30363d; border-radius: 10px; background: #0b0f14; overflow: hidden; }

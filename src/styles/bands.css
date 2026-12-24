@@ -1,0 +1,30 @@
+/* projects as slabs under one load. Every slab has its full height and the next one lies on top of it, so opening one only
+   slides the others along: nothing is laid out or painted again */
+.bands { --shut: clamp(58px, 9svh, 96px); --wide: clamp(300px, 52svh, 560px); position: relative; overflow: hidden; height: calc((var(--n) - 1) * var(--shut) + var(--wide)); }
+.band { position: absolute; inset: 0 0 auto; height: var(--wide); overflow: hidden; background: var(--paper); color: var(--ink); --line: color-mix(in srgb, var(--ink) 22%, transparent); transform: translateY(calc(var(--i) * var(--shut))); transition: transform .75s cubic-bezier(.19, 1, .22, 1); will-change: transform; }
+.band.is-below { transform: translateY(calc((var(--i) - 1) * var(--shut) + var(--wide))); }
+.band::before { content: ''; position: absolute; z-index: 2; inset: 0 0 auto; height: 1px; background: color-mix(in srgb, var(--ink) 26%, transparent); pointer-events: none; }
+.band__link { position: absolute; z-index: 1; inset: 0; }
+.band__link:focus-visible { outline-offset: -6px; }
+/* pressed flat while the slab is shut, full size when it opens. Only transforms, so the letters are drawn once */
+.band__name { position: absolute; left: var(--gut); top: 0; display: flex; align-items: center; height: var(--shut); font-size: clamp(3.4rem, 7.4vw, 8.6rem); font-weight: 800; line-height: 1; letter-spacing: -.036em; white-space: nowrap; transform-origin: 0 50%; transform: scale(.47, .41); transition: transform .75s cubic-bezier(.19, 1, .22, 1); }
+.is-open > .band__name { transform: translateY(calc(var(--wide) * .13)); }
+.band .decrypt__en { padding-top: .12em; }
+.band__kind { position: absolute; right: var(--gut-r); top: 0; display: flex; align-items: center; height: var(--shut); font-weight: 500; transition: opacity .3s; }
+.is-open > .band__kind { opacity: 0; }
+.band__more { position: absolute; left: var(--gut); bottom: clamp(1.4rem, 3.4svh, 2.4rem); width: min(34rem, 38vw); display: grid; gap: 1.2rem; opacity: 0; translate: 0 1.4rem; pointer-events: none; transition: opacity .25s, translate .6s var(--out-e); }
+.band__more p { font-size: clamp(1.15rem, 1.6vw, 1.6rem); font-weight: 500; line-height: 1.25; text-wrap: balance; }
+.is-open > .band__more { opacity: 1; translate: none; transition: opacity .4s .18s, translate .7s .12s var(--out-e); }
+.is-open > .band__more a { position: relative; z-index: 2; pointer-events: auto; }
+.band > img { position: absolute; right: var(--gut-r); top: 50%; width: min(46vw, var(--wide) * 1.26); aspect-ratio: 8 / 5; object-fit: cover; border-radius: 6px; box-shadow: 0 10px 24px rgba(0, 0, 0, .35); translate: 0 -50%; rotate: -2.5deg; scale: .8; opacity: 0; transition: opacity .25s, scale .8s var(--out-e), rotate .8s var(--out-e); }
+.is-open > img { opacity: 1; scale: 1; rotate: 0deg; }
+
+@media (max-width: 999px) {
+  .bands { --shut: 66px; --wide: 480px; }
+  .band__name { font-size: 15vw; transform: scale(.6, .54); }
+  .is-open > .band__name { transform: translateY(14px) scale(.8); }
+  .band__kind { font-size: .95rem; }
+  .band__more { width: auto; right: var(--gut); bottom: 1.2rem; }
+  .band > img { right: var(--gut); left: var(--gut); top: 96px; width: calc(100% - 2 * var(--gut)); translate: none; }
+}
+.bands.is-still .band, .bands.is-still .band * { transition: none; }

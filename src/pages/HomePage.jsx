@@ -5,10 +5,12 @@ import Hero from '../components/Hero.jsx';
 import Filmstrip from '../components/Filmstrip.jsx';
 import OpenSource from '../components/OpenSource.jsx';
 import Press from '../components/Press.jsx';
-import ProjectList from '../components/ProjectList.jsx';
+import Bands from '../components/Bands.jsx';
 import ContactCta from '../components/ContactCta.jsx';
 import Inside from '../components/Inside.jsx';
 import Worlds from '../worlds/Worlds.jsx';
+
+const rest = projects.filter((p) => !p.world);
 
 export default function HomePage() {
   return (
@@ -17,10 +19,12 @@ export default function HomePage() {
       <Press />
       <Inside />
       <Worlds />
-      <section className="more wrap" data-section="More work">
-        <h2><Decrypt text="More work" /></h2>
-        <ProjectList items={projects.filter((p) => !p.world)} />
-        <Link to="/work" className="link">All {projects.length} projects</Link>
+      <section className="more" data-section="More work">
+        <div className="more__head wrap">
+          <h2><Decrypt text="More work" /></h2>
+          <Link to="/work" className="link">All {projects.length} projects</Link>
+        </div>
+        <Bands items={rest} />
       </section>
       <OpenSource />
       <section className="photos" data-section="Photos">
