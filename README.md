@@ -10,7 +10,7 @@ The design comes from photoelasticity. Clear plastic looks plain until you load 
 
 - **Press and hold the portrait.** It comes apart into tens of thousands of grains, then comes back as a different photo.
 - **Scroll into the press.** My name stands in glass on a hydraulic press. Scrolling lowers it, and a click slams it.
-- **Lean on the glass bar.** One AI agent's run, with a pin pressing on each of the four places it can fail. The colours are worked out per pixel from the stress each contact puts into the bar, and your cursor is a fifth load.
+- **Go inside the crack.** The press cracks the name, and the page goes in through the gap. An AI agent's four failures are painted across the walls, and each line only reads right from the one spot where the camera stops. As in real broken glass, the surface gets smoother the closer you are to where the break began. The one with the lamp walks only as far as you scroll.
 - **Follow the wheel.** The scrollbar is a disc with my name on it. It turns once for every screen you scroll, rests when you stop, and lands after my name in the footer as the full stop. Drag it to scrub, click it to go back up.
 - **Open a project.** Its name and demo move across to the new page, and Back returns you to the same spot.
 - **Type in the contact form.** Every key lands on the glass letter.
@@ -18,7 +18,7 @@ The design comes from photoelasticity. Clear plastic looks plain until you load 
 - **Hover a heading.** It scrambles and turns into Hindi. The translations live in `src/data/hindi.js`.
 - **Turn the theme switch.** A real polariscope has a dark field and a light field, a quarter turn apart.
 
-## Twelve projects, twelve materials
+## Thirteen projects, thirteen materials
 
 Every project has a page with a working demo, and the page is made of what the project is about. Figures come from each project's README or results.
 
@@ -31,6 +31,7 @@ Every project has a page with a working demo, and the page is made of what the p
 | agentreplay | a cassette card | the recording against a changed agent |
 | snapfind | search results | 100 searches, three ways |
 | swarmgrid | a warehouse aisle | robots that plan their routes as you watch |
+| Just a page | a white page with a hole in it | the full stop opens into a film of the real page |
 | slotwise | an instrument panel | the benchmark's floor, with 1 to 16 pickers |
 | loadwise | four crates | the solver's own load plan and its auctions |
 | TableTap | tickets on a kitchen rail | a phone and a kitchen sharing an order |
@@ -46,13 +47,14 @@ Every project has a page with a working demo, and the page is made of what the p
 React 18, Vite, three.js, Lenis and plain CSS. The contact form is a Vercel function that sends mail through Resend.
 
 ```
-src/gl/          portrait, press, glass bar and letter scenes, with their shaders and shared palette
+src/gl/          portrait, press, crack and letter scenes, with their shaders and shared palette
 src/worlds/      one demo per project (pibt.js is a small robot planner, with a test)
 src/components/  hero, press, wheel, cursor, decrypting text, case study, footer, ...
 src/data/        all content: projects, pull requests, photos, profile, replay data for two demos
 src/lib/         one animation loop, section positions, loading order, theme, hashing
-src/styles/      case.css holds the twelve materials, worlds.css the home page sections
+src/styles/      case.css holds the thirteen materials, worlds.css the home page sections
 src/router.jsx   pages, and what travels between them
+tools/           renders public/film: what the press and the crack show when there is no 3D
 public/3d/       meshes modelled in Blender, gzipped; each vertex stores how thin or how shaded it is
 public/portraits/  cut-outs, each with a map of depth and distance from the outline
 ```
