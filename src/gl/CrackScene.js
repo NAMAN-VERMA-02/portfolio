@@ -132,7 +132,7 @@ void main(){
     else {
       float e, wave = pulse(p), w = wall(p, wave, s), g = ground(p, wave, e), m = man(p, id), l = water(p, wave), r = length(p.yz), ro_ = rough(r);
       vec3 T = p - uC; float td = length(T); T /= td;
-      float torch = uTorchOn * smoothstep(.945, .995, dot(T, uTorch)) / (1. + .01 * td * td);
+      float torch = uTorchOn * smoothstep(.945, .995, dot(T, uTorch)) * min(1., .16 + td * .075) / (1. + .01 * td * td); // gentler on a wall close by, or it burns out
       float fres = pow(1. - max(dot(n, -rd), 0.), 4.);
       vec3 L = uLamp - p; float l2 = dot(L, L); L /= sqrt(l2);
       float depth = max(open - p.y, 0.), key = exp(-depth * .13) * (.35 + .65 * max(n.y, 0.));
