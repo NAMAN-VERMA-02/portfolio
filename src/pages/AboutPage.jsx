@@ -1,7 +1,7 @@
 import { profile, skills } from '../data/profile.js';
-import { journey } from '../data/journey.js';
 import Decrypt from '../components/Decrypt.jsx';
 import Filmstrip from '../components/Filmstrip.jsx';
+import Journey from '../components/Journey.jsx';
 import Portraits from '../components/Portraits.jsx';
 import ContactCta from '../components/ContactCta.jsx';
 
@@ -29,13 +29,13 @@ export default function AboutPage() {
       </section>
       <section className="wrap path" id="journey" data-section="How I got here">
         <h2><Decrypt text="How I got here" /></h2>
-        <ol className="journey">{journey.map(([when, what, text]) => <li key={what}><time>{when}</time><div><h3>{what}</h3><p>{text}</p></div></li>)}</ol>
+        <Journey />
       </section>
       <section className="wrap kit" data-section="What I work with">
         <h2><Decrypt text="What I work with" /></h2>
-        <dl>{skills.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <dl>{skills.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v.split(', ').map((s, i) => <span key={s} style={{ '--i': i }}>{s}</span>)}</dd></div>)}</dl>
       </section>
-      <section className="photos" data-section="Photos"><Filmstrip /></section>
+      <section className="photos" data-section="Photos"><h2 className="wrap"><Decrypt text="Away from the keyboard" /></h2><Filmstrip /></section>
       <ContactCta />
     </>
   );
