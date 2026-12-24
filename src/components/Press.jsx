@@ -1,16 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
-import { clamp, damp, lerp, onFrame, pointer, ramp, reduced } from '../lib/motion.js';
+import { clamp, damp, easeOff, lerp, onFrame, pointer, ramp, reduced } from '../lib/motion.js';
 import { whenNeeded } from '../lib/ready.js';
-import { isLight } from '../lib/theme.js';
+import { isLight, useLight } from '../lib/theme.js';
+import { film } from '../gl/film.js';
+import Cracked from './Cracked.jsx';
 import Decrypt from './Decrypt.jsx';
+
+const FRAMES = 24;
+// how far the platen is down at p, the way through the section. It stays down: Inside.jsx opens the crack from here.
+const pushOf = (p) => ramp(p, 0.06, 0.52);
 
 // Scrolling lowers the press on to the glass letters. A click slams it.
 export default function Press() {
   const root = useRef(null);
   const canvas = useRef(null);
   const slam = useRef(() => {});
+  const still = useRef(null);
+  const crack = useRef(null);
   const [beat, setBeat] = useState(0);
   const [live, setLive] = useState(false);
+  const [flat, setFlat] = useState(false); // no 3D here, or it was taken away
+  const light = useLight();
 
   useEffect(() => {
     let dead = false;
@@ -22,11 +32,11 @@ export default function Press() {
         const s = new PressScene(el);
         await s.load();
         if (dead) { s.dispose(); return; }
-        let sole = 3.4, hit = 0, shake = 0, seen = false, pressed = false, shown = -1, cx = 0, cy = 0;
+        let sole = 3.4, hit = 0, shake = 0, seen = false, pressed = false, cx = 0, cy = 0;
         const frame = (t, dt) => {
           const r = root.current.getBoundingClientRect();
           const p = reduced ? 0.42 : clamp(-r.top / (r.height - innerHeight));
-          const down = ramp(p, 0.06, 0.46) * (1 - ramp(p, 0.6, 0.7));
+          const down = pushOf(p);
           const want = Math.min(lerp(3.4, 0.1, down), hit > 0 ? 0.04 : 9);
           // it comes down with weight and lets go at once
           sole = reduced ? 0.3 : damp(sole, want, want < sole ? (hit > 0 ? 34 : 9) : 11, dt);
@@ -40,9 +50,11 @@ export default function Press() {
           s.shared.uLight.value = isLight() ? 1 : 0;
           s.step(dt, t, { sole, px: reduced ? 0 : cx, py: reduced ? 0 : cy, shake });
           s.render();
-          const b = p < 0.34 ? 0 : p < 0.66 ? 1 : 2;
-          if (b !== shown) setBeat((shown = b));
+          ease(dt);
         };
+        const ease = easeOff((q) => { s.q = q; s.resize(el.clientWidth, el.clientHeight); });
+        const lost = (e) => { e.preventDefault(); setLive(false); setFlat(true); };
+        el.addEventListener('webglcontextlost', lost);
         const size = () => { s.resize(el.clientWidth, el.clientHeight); frame(0, 0.016); };
         const ro = new ResizeObserver(size);
         ro.observe(el);
@@ -57,7 +69,7 @@ export default function Press() {
           io.disconnect();
           s.dispose();
         };
-      }).catch(() => { /* no WebGL: the words still stand */ }));
+      }).catch(() => setFlat(true)));
     return () => {
       dead = true;
       cancel();
@@ -65,13 +77,41 @@ export default function Press() {
     };
   }, []);
 
-  const lines = ['Here’s what I do to software.', 'I press until the weak spots show.', 'Then I show you what held.'];
+  // the words follow the scroll with or without 3D, and the second line cracks along with the glass
+  useEffect(() => {
+    if (reduced) return undefined;
+    let shown = -1;
+    return onFrame(() => {
+      const r = root.current.getBoundingClientRect();
+      if (r.top > innerHeight || r.bottom < 0) return;
+      const p = clamp(-r.top / (r.height - innerHeight));
+      const b = p < 0.32 ? 0 : 1;
+      if (b !== shown) setBeat((shown = b));
+      crack.current?.break(ramp(p, 0.6, 0.95));
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!flat) return undefined;
+    const draw = film(still.current, `press-${light ? 'light' : 'dark'}`, FRAMES);
+    if (reduced) { draw(0.94); return undefined; }
+    let was = -1;
+    return onFrame(() => {
+      const r = root.current.getBoundingClientRect();
+      if (r.top > innerHeight || r.bottom < 0) return;
+      const t = Math.round(pushOf(clamp(-r.top / (r.height - innerHeight))) * 100) / 100;
+      if (t !== was) draw((was = t));
+    });
+  }, [flat, light]);
+
+  const lines = ['Here’s what I do to software.', 'I press until the weak spots show.'];
   return (
-    <section ref={root} className={`press ${live ? 'is-live' : ''} ${reduced ? 'is-still' : ''}`} data-section="The press" data-tone="page">
+    <section ref={root} className={`press ${live ? 'is-live' : ''} ${flat ? 'is-flat' : ''} ${reduced ? 'is-still' : ''}`} data-section="The press" data-tone="page">
       <div className="press__stage">
         <canvas ref={canvas} aria-hidden="true" data-cursor="Slam it" onClick={() => slam.current()} />
+        {flat && <canvas ref={still} className="press__film" aria-hidden="true" />}
         <div className="press__words">
-          {lines.map((l, i) => <h2 key={l} className={beat === i || (reduced && i === 2) ? 'is-on' : ''}><Decrypt text={l} run={beat === i} /></h2>)}
+          {lines.map((l, i) => <h2 key={l} className={(reduced ? i === 1 : beat === i) ? 'is-on' : ''}>{i ? <Cracked ref={crack} text={l} run={beat === i} /> : <Decrypt text={l} run={beat === i} />}</h2>)}
         </div>
       </div>
     </section>

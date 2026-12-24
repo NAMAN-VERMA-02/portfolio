@@ -82,10 +82,20 @@
 .press { position: relative; height: 310vh; }
 .press__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .press canvas { position: absolute; inset: 0 auto auto 0; width: calc(100% - var(--gut-r) * .6); height: 90%; opacity: 0; transition: opacity .6s; -webkit-mask: linear-gradient(#000 76%, transparent 97%); mask: linear-gradient(#000 76%, transparent 97%); }
-.press.is-live canvas { opacity: 1; }
+.press.is-live canvas, .press .press__film { opacity: 1; }
+.press .press__film { pointer-events: none; }
 .press__words { position: absolute; left: var(--gut); right: var(--gut-r); bottom: clamp(1.6rem, 5vh, 3.4rem); display: grid; pointer-events: none; }
 .press h2 { grid-area: 1 / 1; align-self: end; font-size: clamp(2.2rem, 5.6vw, 5.8rem); letter-spacing: -.034em; opacity: 0; translate: 0 .3em; transition: opacity .35s, translate .8s var(--out-e); }
 .press h2.is-on { opacity: 1; translate: none; }
+/* a line in twenty shards, see Cracked.jsx. Whole, it is ordinary text; the shards show only once it cracks. */
+.cracked { position: relative; display: block; }
+.cracked__view { position: absolute; inset: 0; perspective: 900px; perspective-origin: 50% 50%; visibility: hidden; }
+.cracked__turn, .cracked__bit { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.cracked__turn { transform-style: preserve-3d; }
+.cracked__bit { color: color-mix(in srgb, var(--tint, var(--fg)) calc(var(--k, 0) * 62%), var(--fg)); }
+.cracked__bit.is-0 { --tint: #d96a8f; } .cracked__bit.is-1 { --tint: #8fd4c9; } .cracked__bit.is-2 { --tint: #f6a785; } .cracked__bit.is-3 { --tint: #5d86d7; }
+.is-broken > .cracked__view { visibility: inherit; }
+.is-broken > .decrypt { opacity: 0; }
 .press.is-still { height: auto; }
 .press.is-still .press__stage { position: relative; }
 
@@ -146,6 +156,7 @@
 .letter > span { position: absolute; inset: 0; display: grid; place-content: center; font: 700 min(38vw, 60svh)/1 'Anek Deva', var(--sans); color: var(--line); }
 .letter:has(.is-live) > span { visibility: hidden; }
 .letter canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+.letter canvas:not(.is-live) { opacity: 0; }
 @media (max-width: 860px) { .cta { grid-template-columns: 1fr; } .letter { order: -1; max-height: 60svh; } }
 
 /* On phones the sections further down are laid out when they come near, instead of all of them before the first paint.
