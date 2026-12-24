@@ -11,6 +11,8 @@ The design comes from photoelasticity. Clear plastic looks plain until you load 
 - **Press and hold the portrait.** It comes apart into tens of thousands of grains, then comes back as a different photo.
 - **Scroll into the press.** My name stands in glass on a hydraulic press. Scrolling lowers it, and a click slams it.
 - **Go inside the crack.** The press cracks the name, and the page goes in through the gap. An AI agent's four failures happen in front of you: the floor drops away, light floods past the cap, the walls close in, a step goes missing. Press and hold to hit the glass, and the tool built for that failure puts it right. The mouse is a torch, and some notes only show in its light. **Play the film** runs it by itself in under a minute; sound is off until you ask for it.
+- **Mend the plate.** Every pull request merged into somebody else's project is a seam of gold in a broken plate. Scrolling puts it back together, pointing at a seam lights up its fix, and pressing breaks it again.
+- **Find the five lies.** An agent says all tests pass. Move wirecheck's lens over its code.
 - **Look at the walls.** Each line only reads right from the one spot where the camera stops. As in real broken glass, the surface gets smoother the closer you are to where the break began.
 - **Follow the wheel.** The scrollbar is a disc with my name on it. It turns once for every screen you scroll, rests when you stop, and lands after my name in the footer as the full stop. Drag it to scrub, click it to go back up.
 - **Open a project.** Its name and demo move across to the new page, and Back returns you to the same spot.
@@ -25,12 +27,12 @@ Every project has a page with a working demo, and the page is made of what the p
 
 | Project | The page is | The demo |
 |---|---|---|
-| wirecheck | a pull request | five findings on an agent's change |
+| wirecheck | a pull request | a lens that shows five lies in an agent's change |
 | capproof | a bill | 30 calls against a spending cap |
 | tokentax | a night that ends in sunrise | one dot per token, in 12 languages |
 | mcpfuzz | a split terminal | the vulnerable build against its fixed twin |
 | agentreplay | a cassette card | the recording against a changed agent |
-| snapfind | search results | 100 searches, three ways |
+| snapfind | search results | its own 100 test screenshots, and how each search did |
 | swarmgrid | a warehouse aisle | robots that plan their routes as you watch |
 | Just a page | a white page with a hole in it | the full stop opens into a film of the real page |
 | slotwise | an instrument panel | the benchmark's floor, with 1 to 16 pickers |
@@ -48,7 +50,7 @@ Every project has a page with a working demo, and the page is made of what the p
 React 18, Vite, three.js, Lenis and plain CSS. The contact form is a Vercel function that sends mail through Resend.
 
 ```
-src/gl/          portrait, press, crack and letter scenes, with their shaders and shared palette
+src/gl/          portrait, press, crack, plate and letter scenes, with their shaders and shared palette
 src/worlds/      one demo per project (pibt.js is a small robot planner, with a test)
 src/components/  hero, press, wheel, cursor, decrypting text, case study, footer, ...
 src/data/        all content: projects, pull requests, photos, profile, replay data for two demos
