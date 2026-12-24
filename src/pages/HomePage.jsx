@@ -7,7 +7,7 @@ import OpenSource from '../components/OpenSource.jsx';
 import Press from '../components/Press.jsx';
 import ProjectList from '../components/ProjectList.jsx';
 import ContactCta from '../components/ContactCta.jsx';
-import Run from '../components/Run.jsx';
+import Inside from '../components/Inside.jsx';
 import Worlds from '../worlds/Worlds.jsx';
 
 export default function HomePage() {
@@ -15,7 +15,7 @@ export default function HomePage() {
     <>
       <Hero />
       <Press />
-      <Run />
+      <Inside />
       <Worlds />
       <section className="more wrap" data-section="More work">
         <h2><Decrypt text="More work" /></h2>

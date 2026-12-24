@@ -1,0 +1,41 @@
+/* inside the crack */
+.inside { position: relative; z-index: 1; height: calc((1 + var(--length)) * 100vh); height: calc((1 + var(--length)) * 100svh); margin-top: calc((1 + var(--in)) * -100vh); margin-top: calc((1 + var(--in)) * -100svh); pointer-events: none; }
+.inside__dark, .inside__light { position: absolute; left: 0; width: 0; bottom: 0; }
+.inside__dark { --top: rgba(11, 10, 20, .6); top: calc(var(--in) * 80svh); }
+.inside__light { --top: transparent; top: calc((var(--length) - .4) * 100svh); }
+.is-still .inside__dark { top: 0; }
+.is-still .inside__light { display: none; }
+.inside__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.inside__door { position: absolute; inset: 0; background: #0b0a14; color: #f3f1f7; clip-path: inset(50%); }
+.inside canvas, .inside img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.inside canvas { opacity: 0; }
+.inside.is-live canvas { opacity: 1; }
+.inside__rim { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; filter: drop-shadow(0 0 6px #f6a785) drop-shadow(0 0 22px #d96a8f); }
+.inside__rim polyline { fill: none; stroke: #fff3df; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.inside__steps li { position: absolute; inset: 0; opacity: 0; transition: opacity .45s; }
+.inside__steps li.is-on { opacity: 1; }
+.inside__note { position: absolute; left: var(--gut); bottom: clamp(1.6rem, 5vh, 3.4rem); max-width: min(25rem, 31vw); padding: .9rem 1.1rem .75rem; border-radius: 6px; background: rgba(11, 10, 20, .78); line-height: 1.4; text-wrap: pretty; }
+.is-on .inside__note { pointer-events: auto; }
+.inside__note a { font-weight: 700; text-decoration-thickness: 1.5px; }
+.inside__skip { position: absolute; right: var(--gut-r); bottom: clamp(1.6rem, 5vh, 3.4rem); min-height: 44px; padding: .55rem 1rem .45rem; border-radius: 6px; background: rgba(11, 10, 20, .78); font-weight: 600; pointer-events: auto; }
+.inside__skip:hover { background: #f3f1f7; color: #14121c; }
+.inside__out { position: absolute; left: var(--gut); right: var(--gut-r); top: 50%; translate: 0 calc(-50% + .3em); font-size: clamp(2.6rem, 8vw, 8.4rem); font-weight: 800; line-height: .92; letter-spacing: -.034em; max-width: 9em; color: #14121c; opacity: 0; transition: opacity .4s, translate .9s var(--out-e); }
+.is-out .inside__out { opacity: 1; translate: 0 -50%; }
+.is-out .inside__note, .is-out .inside__skip { opacity: 0; pointer-events: none; }
+.inside__note, .inside__skip { transition: opacity .3s, background .2s, color .2s; }
+.inside:not(.is-live) .inside__door { transition: background .6s; }
+.inside.is-out:not(.is-live) .inside__door { background: #f3f1f7; }
+.inside.is-out:not(.is-live) img { opacity: 0; transition: opacity .5s; }
+
+@media (max-width: 999px) {
+  .inside__note { right: var(--gut); max-width: none; bottom: 5.4rem; }
+  .inside__skip { right: var(--gut); bottom: 1.4rem; }
+}
+
+/* reduced motion: the six pictures, one after another */
+.inside.is-still { height: auto; margin-top: 0; pointer-events: auto; }
+.is-still .inside__stage { position: relative; height: auto; }
+.is-still .inside__door { position: relative; clip-path: none; }
+.is-still .inside__steps li { position: relative; opacity: 1; min-height: min(100svh, 62vw); }
+.is-still .inside__skip { display: none; }
+.is-still .inside__out { position: static; translate: none; opacity: 1; color: #f3f1f7; padding: 12vh var(--gut); }
