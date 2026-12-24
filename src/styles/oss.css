@@ -1,0 +1,38 @@
+/* open source: a broken plate, mended with gold */
+.oss { position: relative; height: 270vh; height: 270svh; }
+.oss__stage { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); align-items: center; gap: clamp(1rem, 2.4vw, 3rem); height: 100vh; height: 100svh; padding: 68px var(--gut-r) 0 0; overflow: hidden; }
+/* the plate is bigger than its half and leans out of the picture on the left */
+.oss__plate { position: relative; justify-self: end; width: min(108svh, 54vw); aspect-ratio: 1; margin-left: -18vw; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.oss__plate canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.oss__plate canvas + canvas, .oss__plate.is-live canvas:first-child { opacity: 0; }
+.oss__plate.is-live canvas + canvas { opacity: 1; }
+.oss__text { display: grid; gap: clamp(.8rem, 2vh, 1.4rem); }
+.oss h2 { font-size: clamp(2.1rem, 3.5vw, 4.4rem); letter-spacing: -.034em; }
+.oss__text > p { color: var(--mut); line-height: 1.4; }
+.oss__rows { font-size: clamp(.98rem, 1.06vw, 1.22rem); }
+.oss__rows a { position: relative; display: grid; grid-template-columns: 5.4rem minmax(0, 1fr) auto; gap: 1rem; align-items: baseline; padding: clamp(.26rem, .72vh, .55rem) 0 clamp(.16rem, .55vh, .42rem); text-decoration: none; line-height: 1.3; }
+.oss__rows b { font-weight: 700; }
+.oss__rows span:not(.sr-only) { grid-column: 2; }
+.oss__rows time { grid-column: 3; color: var(--mut); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.oss__rows li { position: relative; }
+.oss__rows a::before, .oss__rows a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); }
+/* the same gold runs along the row as in its seam */
+.oss__rows a::after { height: 2px; background: linear-gradient(90deg, #8a5a1c, #f3c566 30%, #ffe9b0 52%, #d99a3a 75%, #8a5a1c); transform: scaleX(var(--gold, 0)); transform-origin: 0 50%; }
+.oss__rows span, .oss__rows b { opacity: calc(.62 + .38 * var(--gold, 0)); transition: opacity .2s; }
+.oss__rows .is-hot span, .oss__rows .is-hot b { opacity: 1; }
+.oss__rows .is-hot span { text-decoration: underline; text-decoration-color: #d99a3a; text-decoration-thickness: 2px; text-underline-offset: .22em; }
+.oss__note { font-size: .95em; }
+.oss__note a:hover { color: var(--fg); }
+
+@media (max-width: 999px) {
+  .oss { height: auto; padding-block: 5rem; overflow: clip; }
+  .oss__stage { position: static; display: block; height: auto; padding: 0 var(--gut); overflow: visible; }
+  .oss__plate { width: 112vw; margin: 0 0 1.6rem -22vw; }
+  .oss h2 { font-size: clamp(2.3rem, 9.4vw, 3.6rem); }
+  .oss__rows a { grid-template-columns: minmax(0, 1fr) auto; gap: .1rem 1rem; padding: .7rem 0 .55rem; }
+  .oss__rows b:not(.sr-only) { grid-column: 1 / -1; }
+  .oss__rows span:not(.sr-only) { grid-column: 1; }
+  .oss__rows time { grid-column: 2; }
+}
+.oss.is-still { height: auto; }
+.oss.is-still .oss__stage { position: static; }

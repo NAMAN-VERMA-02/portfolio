@@ -1,7 +1,8 @@
 import { projects } from './projects.js';
 
-// Merged by the projects' own maintainers. Checked 23 December 2026; the page also asks GitHub for anything newer.
+// Merged by the projects' own maintainers. Checked 24 December 2026; the page also asks GitHub for anything newer.
 export const merged = [
+  { repo: 'vprusso/toqito', n: 2190, title: 'Accept NumPy integers in eleven more functions', on: '2026-12-23' },
   { repo: 'theochem/PyCI', n: 116, title: 'Fix the FullCI to GenCI wavefunction conversion', on: '2026-12-17' },
   { repo: 'theochem/AtomDB', n: 196, title: 'Reject non-integer element numbers in the periodic helpers', on: '2026-12-17' },
   { repo: 'theochem/AtomDB', n: 192, title: 'Pass remotepath to the wildcard load in make_promolecule', on: '2026-12-14' },

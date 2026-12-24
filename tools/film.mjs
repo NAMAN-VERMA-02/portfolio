@@ -1,5 +1,5 @@
 // Renders the pictures in public/film from the scenes themselves, for browsers without 3D. Run again after changing a scene:
-//   npm run dev -- --port 5199      then      node tools/film.mjs press|inside path/to/playwright-core [wide|tall]
+//   npm run dev -- --port 5199      then      node tools/film.mjs press|inside|plate path/to/playwright-core [wide|tall]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -24,6 +24,19 @@ const scenes = {
         s.render();
         out.push([`press-${theme}-${String(i).padStart(2, '0')}`, canvas.toDataURL('image/webp', 0.6)]);
       }
+    }
+    return out;
+  },
+  // the plate coming together, on a clear background: 36 pictures (FRAMES in OpenSource.jsx), one seam per known fix
+  plate: async () => {
+    const [{ PlateScene }, { merged }, { clamp, ramp }] = await Promise.all([import('/src/gl/PlateScene.js'), import('/src/data/openSource.js'), import('/src/lib/motion.js')]);
+    const canvas = document.createElement('canvas'), s = new PlateScene(canvas), n = merged.length, out = [];
+    await s.load();
+    canvas.width = canvas.height = 860;
+    for (let k = 0; k < 36; k++) {
+      const p = k / 35;
+      s.render({ gap: 1 - ramp(p, 0.02, 0.32), fill: merged.map((_, i) => clamp((p - 0.28 - (i * 0.56) / n) / 0.1)), lamp: [-0.45 + p * 0.5, 0.55], t: p });
+      out.push([`plate-${String(k).padStart(2, '0')}`, canvas.toDataURL('image/webp', 0.72)]);
     }
     return out;
   },
