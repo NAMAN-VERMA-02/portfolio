@@ -151,7 +151,7 @@ export class PressScene {
   }
 
   resize(w, h) {
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5) * (this.q ?? 1));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     const t = Math.tan((12 * Math.PI) / 180);

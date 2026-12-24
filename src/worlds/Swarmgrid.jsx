@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { onFrame, reduced } from '../lib/motion.js';
+import { easeOff, onFrame, reduced, view } from '../lib/motion.js';
+import { sectionOf } from '../lib/sections.js';
 import { COLS, ROWS, createFleet, isShelf, stations } from './pibt.js';
 
 const POD = ['#d3dcf7', '#a3b4e6', '#8398d6'];
@@ -18,7 +19,7 @@ export default function Swarmgrid() {
     let g = screen;
     const fleet = createFleet(count);
     const shelves = Array.from({ length: COLS * ROWS }, (_, i) => i).filter(isShelf);
-    let w = 0, h = 0, u = 0, ox = 0, oy = 0, ratio = 1, art = null, clock = 0, seen = false, n = 0;
+    let w = 0, h = 0, u = 0, ox = 0, oy = 0, ratio = 1, q = 1, art = null, clock = 0, seen = false, n = 0;
     const X = (x, y) => ox + (x - y) * u;
     const Y = (x, y, z) => oy + (x + y) * u * 0.5 - z * u;
     const poly = (fill, ...p) => {
@@ -91,8 +92,8 @@ export default function Swarmgrid() {
       items.sort((a, b) => a.d - b.d);
       for (const i of items) stamp(i.p, i.x, i.y);
     };
-    const ro = new ResizeObserver(() => {
-      ratio = Math.min(devicePixelRatio || 1, 2);
+    const size = () => {
+      ratio = Math.min(devicePixelRatio || 1, 2) * q;
       w = el.clientWidth;
       h = el.clientHeight;
       if (!w || !h) return; // a hidden pane has no size
@@ -104,12 +105,21 @@ export default function Swarmgrid() {
       screen.setTransform(ratio, 0, 0, ratio, 0, 0);
       prepare();
       draw(1);
-    });
+    };
+    const ro = new ResizeObserver(size);
     ro.observe(el);
-    const io = new IntersectionObserver(([v]) => { seen = v.isIntersecting; });
+    const io = new IntersectionObserver(([v]) => { seen = v.intersectionRatio > 0.2; }, { threshold: [0, 0.2, 0.25] });
     io.observe(el);
+    // on the home page the next section slides over this one, which the observer can't see
+    const world = el.closest('.world');
+    const covered = () => {
+      const s = world && sectionOf(world);
+      return s && s.bottom - view.y < innerHeight * 0.25;
+    };
+    const ease = easeOff((v) => { q = v; size(); });
     const off = reduced ? () => {} : onFrame((_, dt) => {
-      if (!seen || !art) return;
+      if (!seen || !art || covered()) return;
+      ease(dt);
       clock += dt / 0.34;
       if (clock >= 1) {
         clock %= 1;

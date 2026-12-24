@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { clamp, damp, onFrame, reduced } from '../lib/motion.js';
+import { clamp, damp, easeOff, onFrame, reduced } from '../lib/motion.js';
 import { whenNeeded } from '../lib/ready.js';
 import { isLight } from '../lib/theme.js';
 
@@ -45,8 +45,10 @@ export default function LetterStage({ push }) {
         el.addEventListener('pointerdown', pd);
         el.addEventListener('pointermove', pm);
         ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => el.addEventListener(n, pu));
+        const ease = easeOff((q) => { s.q = q; size(); });
         const off = onFrame((t, dt) => {
           if (!seen) return;
+          ease(dt);
           if (!reduced || down) {
             ry += vx * dt;
             rx = clamp(rx + vy * dt, -0.7, 0.7);
@@ -66,11 +68,16 @@ export default function LetterStage({ push }) {
           s.u.uTwist.value = damp(s.u.uTwist.value, clamp(vx * 0.25, -1.5, 1.5), 4, dt);
           s.render();
         });
-        el.classList.add('is-live');
+        const show = (e) => el.classList.toggle('is-live', e?.type !== 'webglcontextlost'); // without 3D the typeset letter takes over
+        el.addEventListener('webglcontextlost', show);
+        el.addEventListener('webglcontextrestored', show);
+        show();
         cleanup = () => {
           off();
           ro.disconnect();
           io.disconnect();
+          el.removeEventListener('webglcontextlost', show);
+          el.removeEventListener('webglcontextrestored', show);
           el.removeEventListener('pointerdown', pd);
           el.removeEventListener('pointermove', pm);
           ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => el.removeEventListener(n, pu));

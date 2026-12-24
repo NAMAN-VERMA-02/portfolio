@@ -79,7 +79,7 @@ export class LetterScene {
   }
 
   resize(w, h) {
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2) * (this.q ?? 1));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.position.z = w < h * 0.95 ? (6.4 * 0.95 * h) / w : 6.4;

@@ -32,6 +32,17 @@ export function onFrame(f) {
   return () => subs.delete(f);
 }
 
+// For scenes that can draw fewer pixels: steps down only after a sustained slow spell, never because of one hiccup.
+export function easeOff(set) {
+  let slow = 0, q = 1;
+  return (dt) => {
+    slow = dt > 0.024 ? slow + 1 : Math.max(0, slow - 0.5);
+    if (slow <= 24 || q <= 0.5) return;
+    slow = 0;
+    set((q -= 0.17));
+  };
+}
+
 export const pointer = { x: innerWidth / 2, y: innerHeight / 2, seen: false };
 window.addEventListener('pointermove', (e) => {
   pointer.x = e.clientX;

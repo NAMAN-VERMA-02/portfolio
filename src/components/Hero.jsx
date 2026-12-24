@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { clamp, damp, onFrame, pointer, ramp, reduced } from '../lib/motion.js';
+import { clamp, damp, easeOff, onFrame, pointer, ramp, reduced } from '../lib/motion.js';
 import { isLight } from '../lib/theme.js';
 import { introDone, markReady, markSettled } from '../lib/ready.js';
 import { Link } from '../router.jsx';
@@ -79,7 +79,8 @@ export default function Hero() {
       const settled = () => { markSettled(); setReady(true); };
       if (!arriving) settled();
       let began = 0;
-      let slow = 0, quality = 1, outVar = -1;
+      const ease = easeOff((q) => scene.setQuality(q));
+      let outVar = -1;
       let face = 0, burst = arriving ? 1 : 0, phase = arriving ? 'arrive' : 'rest', hover = 0, seen = true, shown = -1, lastBeat = -1;
       const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
       io.observe(root.current);
@@ -155,12 +156,7 @@ export default function Hero() {
           setBeat(b);
         }
         scene.render();
-        // step down only after a sustained slow spell, never because of one hiccup
-        slow = dt > 0.024 ? slow + 1 : Math.max(0, slow - 0.5);
-        if (slow > 24 && quality > 0.5) {
-          slow = 0;
-          scene.setQuality((quality -= 0.17));
-        }
+        ease(dt);
       });
       scene.render();
       setLive(true);
