@@ -34,7 +34,7 @@ export default function Worlds() {
         if (k === was[i]) return;
         was[i] = k;
         w.firstChild.style.transform = k ? `scale(${1 - k * 0.1}) translateY(${k * -5}%)` : '';
-        w.firstChild.style.opacity = 1 - k * 0.75;
+        w.firstChild.style.opacity = k === 1 ? 0 : 1 - k * 0.75; // wholly covered: nothing left to draw, but the keyboard can still reach it
       });
     });
   }, []);

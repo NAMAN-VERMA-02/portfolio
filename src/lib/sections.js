@@ -18,6 +18,11 @@ function measure() {
 export const scrollMax = () => max;
 export const sectionAt = (y) => { let hit = null; for (const s of list) if (s.top <= y && s.bottom > y) hit = s; return hit; };
 export const sectionOf = (el) => list.find((s) => s.el === el);
+// On the home page the next section slides over a project, which an IntersectionObserver can't see.
+export function covered(el, y) {
+  const world = el.closest('.world'), s = world && sectionOf(world);
+  return !!s && s.bottom - y < innerHeight * 0.25;
+}
 
 export function watchSections() {
   const ro = new ResizeObserver(measure);

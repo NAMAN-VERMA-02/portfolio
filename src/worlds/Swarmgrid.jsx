@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { easeOff, onFrame, reduced, view } from '../lib/motion.js';
-import { sectionOf } from '../lib/sections.js';
+import { covered } from '../lib/sections.js';
 import { COLS, ROWS, createFleet, isShelf, stations } from './pibt.js';
 
 const POD = ['#d3dcf7', '#a3b4e6', '#8398d6'];
@@ -110,15 +110,9 @@ export default function Swarmgrid() {
     ro.observe(el);
     const io = new IntersectionObserver(([v]) => { seen = v.intersectionRatio > 0.2; }, { threshold: [0, 0.2, 0.25] });
     io.observe(el);
-    // on the home page the next section slides over this one, which the observer can't see
-    const world = el.closest('.world');
-    const covered = () => {
-      const s = world && sectionOf(world);
-      return s && s.bottom - view.y < innerHeight * 0.25;
-    };
     const ease = easeOff((v) => { q = v; size(); });
     const off = reduced ? () => {} : onFrame((_, dt) => {
-      if (!seen || !art || covered()) return;
+      if (!seen || !art || covered(el, view.y)) return;
       ease(dt);
       clock += dt / 0.34;
       if (clock >= 1) {
