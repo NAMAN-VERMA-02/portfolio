@@ -69,7 +69,7 @@
 
 #hire { --type: clamp(2.9rem, min(8.8vw, 15svh), 10rem); } /* three lines, so that no black letter lands on the black shirt */
 
-/* the gallery. Without 3D it is a plain list; with it the lines become the captions, one at a time */
+/* the gallery: captions, one at a time. With reduced motion it is a plain list */
 .hall { --truth: #fff8ee; --ink: var(--truth); --paper: #08080a; --top: #08080a; position: relative; background: #08080a; color: var(--truth); }
 .hall canvas { display: none; }
 .hall__pin { display: grid; gap: clamp(4rem, 11svh, 7rem); padding: clamp(6rem, 15svh, 10rem) var(--gut); }
@@ -99,6 +99,8 @@
 .is-live .is-plate::before { opacity: 1; }
 .is-live .hall__part { position: absolute; z-index: 2; left: var(--gut); right: var(--gut); bottom: clamp(24px, 5svh, 56px); pointer-events: none; }
 .is-live .hall__pic { display: none; }
+/* until the 3D is ready, or where there is none: the caption's own picture in the dark */
+.is-live canvas:not(.is-drawn) ~ .hall__part li.is-on .hall__pic { display: block; position: absolute; z-index: -1; right: 0; bottom: 0; width: min(54vw, 104svh); height: auto; aspect-ratio: 8 / 5; border-radius: 0; object-position: 50% 50%; }
 .is-live .hall__part h2 { max-width: 34rem; margin-bottom: .5rem; font-size: 1em; font-weight: 600; letter-spacing: 0; line-height: 1.35; opacity: 0; transition: opacity .35s; }
 .is-live h2 a { margin-left: .8rem; font-size: 1em; }
 .is-live .hall__part h2.is-on { opacity: 1; transition: opacity .5s .2s; }
@@ -107,7 +109,7 @@
 .is-live .hall__part--words p { opacity: 0; translate: 0 18px; transition: opacity .35s, translate .7s var(--out-e); }
 .is-live .hall__part .is-on { opacity: 1; translate: 0; transition: opacity .5s .2s, translate .9s .2s var(--out-e); }
 .is-live .is-on :is(a, button), .is-live a.is-on, .is-live .is-on > a, .is-live .is-on > .decrypt { pointer-events: auto; }
-.is-live .hall__name { font-size: clamp(2.8rem, 6.2vw, 6.8rem); letter-spacing: -.035em; line-height: 1; text-decoration-thickness: 3px; text-decoration-color: rgba(255, 248, 238, .4); transition: text-decoration-color .3s; }
+.is-live .hall__name { white-space: nowrap; font-size: clamp(2.8rem, 6.2vw, 6.8rem); letter-spacing: -.035em; line-height: 1; text-decoration-thickness: 3px; text-decoration-color: rgba(255, 248, 238, .4); transition: text-decoration-color .3s; }
 .is-live .hall__name .decrypt__hi { translate: 0 -41%; } /* clear of the small line above */
 .hall__name .word { display: inline; } /* or the underline would not reach the letters */
 .is-live .hall__name:hover { text-decoration-color: currentColor; }
@@ -159,6 +161,7 @@ html:has(dialog[open]) :is(a, button) { cursor: pointer !important; }
   .lie__intro { right: var(--gut); font-size: 1rem; }
 }
 @media (max-width: 799px) {
+  .is-live canvas:not(.is-drawn) ~ .hall__part li.is-on .hall__pic { width: 100%; bottom: calc(100% + 4.5rem); }
   .hall:not(.is-live) li { grid-template-columns: 60px minmax(0, 1fr); }
   .hall__pic { width: 60px; height: 60px; grid-row: span 2; }
   .hall__part--wall .hall__pic { height: 38px; }

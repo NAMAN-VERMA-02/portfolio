@@ -80,6 +80,6 @@ npm run build
 
 ## Accessibility
 
-The home page needs no 3D. Every claim has a button, so the lens is never the only way to the truth, and a screen reader hears one page at a time, never both. With reduced motion turned on, nothing moves by itself and the button swaps the two pages at once. The demos work from the keyboard.
+The home page needs no 3D: without it, the hall shows one large picture for each caption. Every claim has a button, so the lens is never the only way to the truth, and a screen reader hears one page at a time, never both. With reduced motion turned on, nothing moves by itself and the button swaps the two pages at once. The demos work from the keyboard.
 
 Type: Anek by Ek Type and Tiro Devanagari by Tiro Typeworks, both under the SIL Open Font License.

@@ -9,15 +9,15 @@ import Decrypt from './Decrypt.jsx';
 import PullRequests from './PullRequests.jsx';
 
 const TOOLS = 4, PLATE = 4, WALL = 5; // where each part of the captions begins
-const has3D = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
+const live = !reduced;
 
 // Everything I have built, as a place: a dark hall you walk through by scrolling. Four windows with the tools, a plate mended with
 // gold for the merged pull requests, a wall with the other projects, and my portrait at the end, where the page's last screen takes over.
-// The words are ordinary text. With 3D they are the captions, one at a time; without it they are a plain list.
+// The words are ordinary text, the captions, one at a time. Until there is 3D, or without it, each brings its own picture.
+// With reduced motion they are a plain list.
 export default function Gallery({ lies, rest, title }) {
   const root = useRef(null), canvas = useRef(null), wall = useRef(null), dialog = useRef(null);
   const over = useRef(-1); // the picture pointed at; the next real scroll takes over again
-  const [live, setLive] = useState(() => !reduced && has3D());
   const [item, setItem] = useState(0);
   const { list, checked } = useMerged();
   const merged = useRef({});
@@ -48,7 +48,8 @@ export default function Gallery({ lies, rest, title }) {
       if (over.current >= 0 && (Math.abs(r.top - from) > H * 0.12 || now < WALL || now >= AFTER)) over.current = -1;
       if (over.current < 0) from = r.top;
       else now = WALL + over.current;
-      if (now !== shown) setItem((shown = now));
+      // until there is a hall to look at, the last caption stays, with its picture
+      if (now !== shown && (ready || (now >= 0 && now !== THERE))) setItem((shown = now));
       const spotlit = hung(clamp(now - WALL, 0, 8));
       if (now >= WALL && now < AFTER) lamp.forEach((v, i) => { lamp[i] = damp(v, spotlit[i], 5, dt); });
       if (!ready) return;
@@ -78,14 +79,14 @@ export default function Gallery({ lies, rest, title }) {
         ro.observe(el);
         const slower = easeOff((q) => { scene.q = q; size(); }, 0.45);
         const slow = onFrame((t, dt) => { const r = root.current.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) slower(dt); });
-        el.addEventListener('webglcontextlost', () => setLive(false));
+        el.addEventListener('webglcontextlost', () => { ready = false; el.classList.remove('is-drawn'); });
         size();
         ready = true;
         el.classList.add('is-drawn');
         cleanup = () => { slow(); ro.disconnect(); scene.dispose(); };
-      }).catch(() => { if (!dead) setLive(false); /* no 3D: the list says it all */ }));
+      }).catch(() => { /* no 3D: the pictures stay */ }), '450%');
     return () => { dead = true; off(); cancel(); cleanup(); };
-  }, [live]);
+  }, []);
 
   // by keyboard: a link further on brings you to its place in the hall
   const goTo = (e) => {

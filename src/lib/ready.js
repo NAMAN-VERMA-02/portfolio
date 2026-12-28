@@ -11,15 +11,15 @@ export async function patiently(make, meanwhile = () => {}) {
   return make();
 }
 
-// Heavy scenes load only once the visitor is close to them.
-export function whenNeeded(el, load) {
+// Heavy scenes load only once the visitor is close to them: `near` says how close.
+export function whenNeeded(el, load, near = innerWidth < 800 ? '150%' : '200%') {
   let begun = false;
   const io = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting || begun) return;
     begun = true;
     io.disconnect();
     load();
-  }, { rootMargin: innerWidth < 800 ? '150% 0px' : '200% 0px' });
+  }, { rootMargin: `${near} 0px` });
   io.observe(el);
   return () => {
     begun = true;
