@@ -29,15 +29,15 @@ export default function TopBar() {
       if (down === away) turn = last;
       if (y !== last && Math.abs(y - turn) > (down ? 60 : 12)) away = down && y > 120;
       last = y;
-      bar.current?.classList.toggle('is-away', away);
       const under = sectionAt(view.y + 34);
+      bar.current?.classList.toggle('is-away', away && !under?.el.matches('.hall.is-live')); // the long walk keeps the résumé in reach
       const tone = under?.tone || '', key = `${under?.name}${tone}`;
       if (was === key || !bar.current) return;
       was = key;
       bar.current.dataset.on = tone;
       // on the black and white pages the menu turns light where something dark passes under it
       bar.current.classList.toggle('is-inverting', tone === 'light' && !!under?.el.matches('.lie'));
-      bar.current.style.setProperty('--under', tone === 'hero' || under?.el.matches('.lie, .hall') ? 'transparent' : (under && getComputedStyle(under.el).getPropertyValue('--top')) || 'var(--bg)');
+      bar.current.style.setProperty('--under', tone === 'hero' || under?.el.matches('.lie, .hall.is-live') ? 'transparent' : (under && getComputedStyle(under.el).getPropertyValue('--top')) || 'var(--bg)');
     });
   }, [path]);
 

@@ -82,3 +82,8 @@
   .foot__name { flex-direction: column; gap: .02em; font-size: min(calc((100vw - var(--gut) * 2 - 60px) / 3.05), 15rem); }
 }
 
+/* the home page ends on its last screen, so its footer is one quiet line */
+.quiet { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .2rem 2rem; padding: 1.1rem var(--gut); border-top: 1px solid rgba(255, 248, 238, .2); background: #08080a; color: rgba(255, 248, 238, .72); font-size: 1rem; }
+.quiet nav { display: flex; flex-wrap: wrap; gap: 0 1.6rem; }
+.quiet a { display: inline-flex; align-items: center; min-height: 44px; color: #fff8ee; font-weight: 600; text-decoration: none; }
+.quiet a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .28em; }

@@ -86,3 +86,18 @@ export default function Footer() {
     </footer>
   );
 }
+
+// Under the home page's last screen, which already has the email and the résumé: one line, and the promise kept that the page owns up.
+export function QuietFooter() {
+  return (
+    <footer className="quiet" data-section="Goodbye" data-tone="dark">
+      <p>I made up the five lies at the top of this page.</p>
+      <nav aria-label="More">
+        <Link to="/work">Work</Link><Link to="/about">About</Link><Link to="/codex">CodeX 3.0</Link><Link to="/film">Film</Link>
+        <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
+        <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+      </nav>
+      <p>© {new Date().getFullYear()} Naman Verma</p>
+    </footer>
+  );
+}

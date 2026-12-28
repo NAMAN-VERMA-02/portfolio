@@ -14,7 +14,6 @@ export const hindi = {
   'I press until the weak spots show.': 'इतना दबाव कि कमज़ोरियाँ दिख जाएँ।',
   'Then I show you what held.': 'फिर देखिए, क्या टिका रहा।',
   'One AI agent, four places it can fail': 'एक AI एजेंट, चूकने की चार जगहें',
-  'More work': 'और काम',
   'Away from the keyboard': 'कीबोर्ड से दूर',
   'Have something that needs to hold?': 'कुछ ऐसा है जिसे टिकना ही चाहिए?',
   'I trust software after I’ve tried to break it': 'भरोसा तभी, जब तोड़ने की कोशिश कर ली हो',
@@ -36,4 +35,3 @@ export const hindi = {
   SETU: 'सेतु',
   Abhed: 'अभेद',
 };
-export const fixesInHindi = (n) => `दूसरों के प्रोजेक्ट में मेरे ${n} सुधार शामिल हुए`;

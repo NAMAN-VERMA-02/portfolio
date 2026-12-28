@@ -1,12 +1,13 @@
 // The home page: what an AI agent would say about me, and what is true. I wrote the false lines myself, and the page says so. Every number is the project's own; see projects.js.
 // The lies stay harmless on purpose: none of them claims a job, a grade or a result I don't have.
 // `shot` names the pictures in public/still, drawn by tools/still. In `proof`, [x] is struck out and {x} is marked;
-// a | in a line is where it breaks on a phone.
+// a | in a line is where it breaks on a phone. `asks` stands over the claim and `answers` over the truth.
 export const people = 48; // outside developers with merged code in wirecheck, counted on GitHub on 28 December 2026
 
 export const lies = [
   {
     id: 'alone', name: 'He works alone', ground: '#a8142c',
+    asks: 'What an AI agent would tell you about me:', answers: 'Not true.',
     said: ['Naman Verma', 'works alone.'],
     truth: ['Naman Verma', `has ${people} |contributors.`],
     why: `${people} developers have had code merged into wirecheck, my tool that checks what AI agents write.`,
@@ -42,9 +43,20 @@ export const lies = [
     id: 'agentreplay', shot: 'steps', slug: 'agentreplay', name: 'Nothing changed', ground: '#a82245',
     said: ['Nothing changed', 'since yesterday.'],
     truth: ['It skipped', 'a step.'],
-    claim: 'search_files > read_file > answer',
+    // the glass can't catch this one: today's run looks fine until it lies next to yesterday's
+    claim: 'search_files > answer',
+    before: 'search_files > {read_file} > answer',
+    hint: 'The glass finds nothing this time. Each run looks fine on its own.',
     proof: 'search_files > [read_file] > answer',
     why: 'agentreplay records an agent once and tests the next version against that recording. It caught all 10 mistakes I planted and stayed quiet on 5 harmless changes.',
     but: 'It has not been tried on real agents yet.',
   },
 ];
+
+// The last screen looks like one more claim, and this one holds: the glass shows the same words.
+export const ask = {
+  id: 'hire', name: 'Hiring an intern?', ground: '#a8142c',
+  asks: 'The agent says, one last thing:', answers: 'True. Hiring an intern?',
+  said: ['Naman Verma', 'wants an', 'internship.'],
+  truth: ['Naman Verma', 'wants an', 'internship.'],
+};

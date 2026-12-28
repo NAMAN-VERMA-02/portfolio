@@ -5,7 +5,7 @@ import { watchSections } from './lib/sections.js';
 import { titleOf } from './data/meta.js';
 import { findProject } from './data/projects.js';
 import Cursor from './components/Cursor.jsx';
-import Footer from './components/Footer.jsx';
+import Footer, { QuietFooter } from './components/Footer.jsx';
 import TopBar from './components/TopBar.jsx';
 import AboutPage from './pages/AboutPage.jsx';
 import CodexPage from './pages/CodexPage.jsx';
@@ -44,7 +44,7 @@ function Shell() {
       <a className="skip" href="#main">Skip to content</a>
       <TopBar />
       <main id="main" key={path} tabIndex={-1}><Page project={project} /></main>
-      <Footer />
+      {path === '/' ? <QuietFooter /> : <Footer />}
     </>
   );
 }

@@ -77,34 +77,44 @@ for n, ((x0, y0, x1, y1), mode) in LOOPS.items():
         raise SystemExit("ffmpeg failed")
     print(n, len(turns), "frames", (out / f"{n}.mp4").stat().st_size // 1000, "kB", flush=True)
 
-# the gallery: every picture small, the wall behind it with the thing taken out, and the outline of the thing;
-# one under the other in a file each (true 1-4, said 5-8, then the portrait)
-order = [f"{n}-{k}" for k in ("true", "said") for n in NAMES]
-if all((src / f"{o}.png").exists() and (src / f"m-{o}.png").exists() for o in order) and not (out / "gallery.webp").exists():
-    size, half = (1024, 640), (512, 320)
-    pics = [grain(clean(src / f"{o}.png", 3, size), 1.4) for o in order]
-    masks = [cv2.imread(str(src / f"m-{o}.png"), 0) for o in order]
-    backs = []
-    for p, m in zip(pics, masks):
-        hole = cv2.dilate((cv2.resize(m, half) > 8).astype(np.uint8), np.ones((9, 9), np.uint8))
-        b = cv2.inpaint(cv2.resize(p, half, interpolation=cv2.INTER_AREA), hole, 7, cv2.INPAINT_TELEA)
-        soft = cv2.GaussianBlur(np.float32(hole), (0, 0), 6)[..., None]
-        backs.append(np.uint8(b * (1 - soft) + cv2.GaussianBlur(b, (0, 0), 9) * soft))
-    cut = Image.open(out.parent / "images" / "naman-cut.webp")
-    cut = cut.resize((round(cut.width * 620 / cut.height), 620), Image.LANCZOS)
+# the gallery: every picture small, the wall behind it with the thing taken out, and the outline of the thing; one under the
+# other in a file each. First the six windows as they are (four tools, the mended plate, the portrait), then as they were claimed
+# to be. plate-gold.png and plate-bare.png come from tools/film.mjs.
+size, half = (1024, 640), (512, 320)
+bgr = lambda im: cv2.cvtColor(np.asarray(im.convert("RGB")), cv2.COLOR_RGB2BGR)
+
+
+def tool(o):
+    p, m = grain(clean(src / f"{o}.png", 3, size), 1.4), cv2.imread(str(src / f"m-{o}.png"), 0)
+    hole = cv2.dilate((cv2.resize(m, half) > 8).astype(np.uint8), np.ones((9, 9), np.uint8))
+    b = cv2.inpaint(cv2.resize(p, half, interpolation=cv2.INTER_AREA), hole, 7, cv2.INPAINT_TELEA)
+    soft = cv2.GaussianBlur(np.float32(hole), (0, 0), 6)[..., None]
+    return p, np.uint8(b * (1 - soft) + cv2.GaussianBlur(b, (0, 0), 9) * soft), m
+
+
+def cutout(f, box, light, dark, grey=False, shade=0):  # a picture with a clear background, hung in front of a painted wall
+    x, y, w, h = box
+    cut = Image.open(f).convert("RGBA").resize((w, h), Image.LANCZOS)
+    line = Image.new("L", size, 0)
+    line.paste(cut.getchannel("A"), (x, y))
+    if grey:
+        cut = Image.merge("RGBA", (*[cut.convert("L")] * 3, cut.getchannel("A")))
     yy, xx = np.mgrid[0:640, 0:1024]
     glow = np.clip(1 - np.hypot((xx - 560) / 620, (yy - 270) / 520), 0, 1)[..., None]
-    wall = Image.fromarray((np.array([110, 10, 28]) * (1 - glow) + np.array([206, 36, 64]) * glow).astype(np.uint8))
-    bgr = lambda im: cv2.cvtColor(np.asarray(im.convert("RGB")), cv2.COLOR_RGB2BGR)
-    backs.append(cv2.resize(bgr(wall), half))
+    wall = np.array(dark) * (1 - glow) + np.array(light) * glow
+    thrown = cv2.GaussianBlur(np.roll(np.float32(np.asarray(line)) / 255, (60, 46), (0, 1)), (0, 0), 24)[..., None]
+    wall = Image.fromarray(np.uint8(wall * (1 - shade * thrown)))
     front = wall.convert("RGBA")
-    at = (512 - cut.width // 2, 20)
-    front.alpha_composite(cut, at)
-    pics.append(bgr(front))
-    line = Image.new("L", size, 0)
-    line.paste(cut.getchannel("A"), at)
-    masks.append(np.asarray(line))
-    for name, stack in (("gallery", pics), ("gallery-back", backs), ("gallery-mask", masks)):
+    front.alpha_composite(cut, (x, y))
+    return bgr(front), cv2.resize(bgr(wall), half), np.asarray(line)
+
+
+need = [src / f"{m}{n}-{k}.png" for m in ("", "m-") for n in NAMES for k in ("true", "said")] + [src / "plate-gold.png", src / "plate-bare.png"]
+if all(f.exists() for f in need) and not (out / "gallery.webp").exists():
+    me, plate, pale = out.parent / "images" / "naman-cut.webp", (352, 50, 540, 540), (216, 216, 213)
+    layers = [*[tool(f"{n}-true") for n in NAMES], cutout(src / "plate-gold.png", plate, (222, 160, 58), (125, 74, 12), shade=.8), cutout(me, (229, 20, 567, 620), (206, 36, 64), (110, 10, 28)),
+              *[tool(f"{n}-said") for n in NAMES], cutout(src / "plate-bare.png", plate, pale, (169, 169, 166), True, .5), cutout(me, (229, 20, 567, 620), pale, (189, 189, 186), True)]
+    for name, stack in zip(("gallery", "gallery-back", "gallery-mask"), zip(*layers)):
         a = np.vstack(stack)
         Image.fromarray(a if a.ndim == 2 else cv2.cvtColor(a, cv2.COLOR_BGR2RGB)).save(out / f"{name}.webp", quality=82, method=6)
         print(name, (out / f"{name}.webp").stat().st_size // 1000, "kB")

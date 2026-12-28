@@ -1,5 +1,6 @@
 // Renders the pictures in public/film from the scenes themselves, for browsers without 3D. Run again after changing a scene:
-//   npm run dev -- --port 5199      then      node tools/film.mjs press|inside|plate path/to/playwright-core [wide|tall]
+//   npm run dev -- --port 5199      then      node tools/film.mjs press|inside path/to/playwright-core [wide|tall]
+// or   node tools/film.mjs plate path/to/playwright-core folder/with/the/still/lifes
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -27,18 +28,10 @@ const scenes = {
     }
     return out;
   },
-  // the plate coming together, on a clear background: 36 pictures (FRAMES in OpenSource.jsx), one seam per known fix
+  // the mended plate and the bare one on a clear background, for tools/still/finish.py: one seam per known pull request
   plate: async () => {
-    const [{ PlateScene }, { merged }, { clamp, ramp }] = await Promise.all([import('/src/gl/PlateScene.js'), import('/src/data/openSource.js'), import('/src/lib/motion.js')]);
-    const canvas = document.createElement('canvas'), s = new PlateScene(canvas), n = merged.length, out = [];
-    await s.load();
-    canvas.width = canvas.height = 860;
-    for (let k = 0; k < 36; k++) {
-      const p = k / 35;
-      s.render({ gap: 1 - ramp(p, 0.02, 0.32), fill: merged.map((_, i) => clamp((p - 0.28 - (i * 0.56) / n) / 0.1)), lamp: [-0.45 + p * 0.5, 0.55], t: p });
-      out.push([`plate-${String(k).padStart(2, '0')}`, canvas.toDataURL('image/webp', 0.72)]);
-    }
-    return out;
+    const [{ plates }, { merged }] = await Promise.all([import('/src/gl/plate.js'), import('/src/data/openSource.js')]);
+    return (await plates(merged.length)).map((c, i) => [i ? 'plate-bare' : 'plate-gold', c.toDataURL('image/png')]);
   },
   // the whole film inside the crack, wide and tall: 128 pictures each (FRAMES in Inside.jsx)
   inside: async (shape) => {
@@ -58,12 +51,13 @@ const scenes = {
     return out;
   },
 };
-mkdirSync('public/film', { recursive: true });
+const dir = what === 'plate' ? shape : 'public/film';
+mkdirSync(dir, { recursive: true });
 let total = 0;
 for (const [name, data] of await page.evaluate(scenes[what], shape)) {
   const file = Buffer.from(data.split(',')[1], 'base64');
   total += file.length;
-  writeFileSync(`public/film/${name}.webp`, file);
+  writeFileSync(`${dir}/${name}.${what === 'plate' ? 'png' : 'webp'}`, file);
 }
 console.log(`${(total / 1000) | 0} kB`);
 process.exit(); // the browser goes with it

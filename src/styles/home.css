@@ -25,10 +25,6 @@
 .press.is-still { height: auto; }
 .press.is-still .press__stage { position: relative; }
 
-/* the rest of the projects, see bands.css */
-.more { padding-top: clamp(5rem, 14vh, 9rem); }
-.more__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: clamp(1.6rem, 5vh, 3rem); max-width: none; }
-
 /* photos: the words run across them */
 .photos { position: relative; padding-block: clamp(5rem, 14vh, 9rem); overflow: clip; background: var(--bg); /* the heading blends with this */ }
 .photos h2 { position: relative; z-index: 2; max-width: none; margin-bottom: -.4em; white-space: nowrap; font-size: min(8.3vw, 10rem); font-weight: 800; line-height: .82; letter-spacing: -.045em; color: #fff; mix-blend-mode: difference; pointer-events: none; }
@@ -58,7 +54,7 @@
 /* On phones the sections further down are laid out when they come near, instead of all of them before the first paint.
    Until then each holds the height it measures at 390 px. */
 @media (max-width: 999px) {
-  html:not(.is-whole) :is(.world__in, .more, .oss, .photos, .cta) { content-visibility: auto; contain-intrinsic-size: auto var(--tall, 1120px); }
+  html:not(.is-whole) :is(.world__in, .photos, .cta) { content-visibility: auto; contain-intrinsic-size: auto var(--tall, 1120px); }
   .world--tokentax { --tall: 1260px; } .world--snapfind { --tall: 1700px; } .world--swarmgrid { --tall: 816px; } .world--just-a-page { --tall: 864px; }
-  .more { --tall: 940px; } .oss { --tall: 1700px; } .photos { --tall: 1000px; } .cta { --tall: 873px; }
+  .photos { --tall: 1000px; } .cta { --tall: 873px; }
 }
