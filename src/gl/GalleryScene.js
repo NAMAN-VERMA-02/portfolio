@@ -37,7 +37,8 @@ vec3 pair(int n, vec2 q, vec2 dir, float lod){
 vec3 into(int i, vec2 q, vec3 d, float lod){
   vec2 dir = vec2(dot(d, RIGHT[i]), d.y) / max(.16, -dot(d, FACE[i])); // sideways steps for one step in
   float r = length((q - mix(vec2(.70, .5), vec2(.5, .62), step(4.5, float(i)))) * vec2(1.6, 1.)), edge = uOn[i] * 1.5;
-  vec3 c = r < edge ? pair(i, q, dir, lod) : pair(i + ${WINDOWS}, q, dir, lod) * mix(.8, .6, step(4.5, float(i)));
+  float real = step(r, edge); // inside the lens the true picture, outside the claimed one, which is a little dimmer
+  vec3 c = pair(i + int((1. - real) * ${WINDOWS}.), q, dir, lod) * mix(mix(.8, .6, step(4.5, float(i))), 1., real);
   return c * (1. - .9 * smoothstep(.022, .012, abs(r - edge)) * step(.001, uOn[i]) * step(uOn[i], .98)); // the rim of the lens, on its way out
 }
 
@@ -176,6 +177,13 @@ export class GalleryScene {
   // Everything slow happens in small steps with a pause in between, so the page never stops scrolling while this gets ready.
   async load(path = '/still') {
     const { gl, p } = this, breathe = () => new Promise((done) => { requestAnimationFrame(() => setTimeout(done)); });
+    // lets the graphics card finish what it was given. Asking anything of it before that would hold up the whole page
+    const settle = async () => {
+      const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl.flush();
+      do await breathe(); while (!gl.isContextLost() && gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED);
+      gl.deleteSync(f);
+    };
     const get = async (n) => createImageBitmap(await (await fetch(n)).blob());
     const images = await Promise.all(['gallery', 'gallery-back', 'gallery-mask', 'frames'].map((n) => get(`${path}/${n}.webp`)));
     const later = gl.getExtension('KHR_parallel_shader_compile');
@@ -196,12 +204,12 @@ export class GalleryScene {
       for (let i = 0; i < n; i++) await this.put(unit, i, image, i * h, h, breathe);
       gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
       image.close();
-      await breathe();
+      await settle();
     }
     // the driver finishes its own work on the first picture, so that one is tiny
     this.canvas.width = this.canvas.height = 2;
     this.render({ ...walk(0), px: 0, py: 0, t: 0, lampAt: hung(0) });
-    await breathe();
+    await settle();
   }
 
   // one picture into one layer, cut and flipped off the main thread, because an ImageBitmap ignores UNPACK_FLIP_Y

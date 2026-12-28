@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '../router.jsx';
-import { clamp, damp, finePointer, onFrame, pointer, reduced } from '../lib/motion.js';
+import { clamp, damp, finePointer, onFrame, pointer, reduced, scrollTo } from '../lib/motion.js';
 
 const OPEN = 0.4; // how far through the section the page gives the truth away by itself
 // a claim that needs two runs compared: when scrolling shows yesterday's, and how long each stays when the visitor asks for it
@@ -85,6 +85,8 @@ export default function Lie({ lie, no, of, found, onFind, face, said, then, trut
     const beats = reduced ? [[0, true], [1800, false]] : [[0, true], [950, false], [1700, true], [2450, false]];
     run.current = [...beats.map(([ms, on]) => setTimeout(() => setPast(on), ms)), setTimeout(open, beats.at(-1)[0] + 700)];
   };
+  // by keyboard: the browser scrolls the button into view so far down that the page would give the truth away
+  const settle = (e) => { if (e.target.matches(':focus-visible')) scrollTo(root.current, true); };
   return (
     <section ref={root} id={lie.id} className={`lie ${face ? 'lie--face' : 'lie--shot'} ${compare ? 'lie--two' : ''} ${past ? 'is-past' : ''} ${found ? 'is-found' : ''} ${reduced ? 'is-still' : ''}`} style={{ '--ground': lie.ground }} data-section={lie.name} data-tone={found ? 'dark' : 'light'}>
       <div ref={pin} className="lie__pin" onClick={check} data-cursor={found ? undefined : 'lens'}>
@@ -119,7 +121,7 @@ export default function Lie({ lie, no, of, found, onFind, face, said, then, trut
         {!face && !found && (
           <div className="lie__check">
             {lie.hint && <p>{lie.hint}</p>}
-            <button type="button" className="lie__btn">{compare ? 'Compare with yesterday' : 'Check this'}</button>
+            <button type="button" className="lie__btn" onFocus={settle}>{compare ? 'Compare with yesterday' : 'Check this'}</button>
           </div>
         )}
       </div>
