@@ -100,7 +100,8 @@ export default function Lie({ lie, no, of, found, onFind, face, said, then, trut
         <div ref={under} className="lie__side lie__true" inert={found ? undefined : ''}>
           {truth}
           <div ref={told} className="lie__words" tabIndex={-1}>
-            <p className="lie__no">{lie.answers || `Caught by ${lie.slug}`}</p>
+            <p className="lie__no">{lie.answers || 'Caught by'}</p>
+            {!face && <p className="lie__tool"><Decrypt text={lie.slug} run={!!found} /></p>}
             <p className="lie__claim"><Decrypt text={lie.truth.join('\n')} hi={lie.hindi} run={!!found} /></p>
             {lie.proof && <Proof text={lie.proof} />}
             {!face && (

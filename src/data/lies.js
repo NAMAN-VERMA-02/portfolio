@@ -61,9 +61,9 @@ export const lies = [
 
 // The last screen looks like one more claim, and this one holds: the glass shows the same words.
 export const ask = {
-  id: 'hire', name: 'Hiring an intern?', ground: '#a8142c',
-  asks: 'The agent says, one last thing:', answers: 'True. Hiring an intern?',
-  said: ['Naman Verma', 'is open for', 'internships.'],
-  truth: ['Naman Verma', 'is open for', 'internships.'],
-  hindi: 'नमन वर्मा\nइंटर्नशिप के लिए\nतैयार है।',
+  id: 'hire', name: 'Hiring?', ground: '#a8142c',
+  asks: 'The agent says, one last thing:', answers: 'True. Are you hiring?',
+  said: ['Open for', 'internships', 'and jobs.'],
+  truth: ['Open for', 'internships', 'and jobs.'],
+  hindi: 'इंटर्नशिप और\nजॉब के लिए\nतैयार।',
 };

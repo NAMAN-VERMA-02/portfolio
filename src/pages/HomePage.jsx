@@ -23,7 +23,7 @@ export default function HomePage() {
   const yours = lies.filter((l) => found[l.id] === 'you').length;
   const face = <img className="lie__face" src="/images/naman-cut.webp" width="1199" height="1312" alt="" fetchpriority="high" draggable="false" />;
   const pictures = (l) => (l.shot ? { said: <Shot name={l.shot} kind={l.before ? 'now' : 'said'} />, then: l.before && <Shot name={l.shot} />, truth: <Shot name={l.shot} real /> } : { face: true, said: face, truth: face });
-  const mail = `mailto:${profile.email}?subject=${encodeURIComponent(yours ? `Internship (I caught ${count[yours]} of your five lies)`.replace('all five of your five', 'all five of your') : 'Internship')}`;
+  const mail = `mailto:${profile.email}?subject=${encodeURIComponent(yours ? `Internship or job (I caught ${count[yours]} of your five lies)`.replace('all five of your five', 'all five of your') : 'Internship or job')}`;
 
   return (
     <>
@@ -50,7 +50,7 @@ export default function HomePage() {
       <Lie lie={ask} found={found[ask.id]} onFind={find} {...pictures(ask)}>
         <div className="lie__intro" onClick={(e) => { if (!e.target.closest('[data-check]')) e.stopPropagation(); }}>
           {found[ask.id] ? <p>{found[ask.id] === 'you' ? 'You checked it yourself. ' : ''}Email is the fastest way to reach me.</p> : <p><button type="button" className="lie__link" data-check>Check this one too</button></p>}
-          <p className="lie__task">Third-year computer science student at KIET, graduating in 2028. Looking for a paid internship in software or AI engineering.</p>
+          <p className="lie__task">Third-year computer science student at KIET, graduating in 2028. Looking for a paid internship or a job in software or AI engineering.</p>
           <div className="row">
             <a className="lie__btn" href={mail}>Email me</a>
             <a className="lie__link" href={profile.cv} target="_blank" rel="noreferrer">Résumé</a>

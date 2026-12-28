@@ -19,6 +19,9 @@
 .lie__claim { margin-top: .14em; font-size: var(--type); font-weight: 750; line-height: .92; letter-spacing: -.035em; max-width: none; text-wrap: nowrap; }
 .lie__claim .decrypt, .lie__claim .line { display: block; }
 .lie__break { display: none; }
+/* the tool's name leads, what it found comes second */
+.lie__tool { margin-top: .02em; font-size: var(--type); font-weight: 800; line-height: .98; letter-spacing: -.035em; }
+.lie__tool + .lie__claim { margin-top: .22em; font-size: calc(var(--type) * .56); font-weight: 650; line-height: 1.02; letter-spacing: -.025em; }
 .lie__proof { margin-block: clamp(.9rem, 2.6svh, 1.6rem); max-width: 40rem; font: 500 clamp(.92rem, 1.12vw, 1.12rem)/1.65 var(--mono); white-space: pre-wrap; }
 .lie__proof del { opacity: .75; text-decoration-thickness: 2px; }
 .lie__proof mark { padding: .1em .4em; background: var(--ink); color: var(--paper); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
@@ -68,6 +71,7 @@
 .hall.is-live + .lie[data-here] { opacity: 1; pointer-events: auto; }
 
 #hire { --type: clamp(2.9rem, min(8.8vw, 15svh), 10rem); } /* three lines, so that no black letter lands on the black shirt */
+#hire .lie__true .lie__no { font-size: clamp(1.45rem, 2.5vw, 2.6rem); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
 
 /* the gallery: captions, one at a time. With reduced motion it is a plain list */
 .hall { --truth: #fff8ee; --ink: var(--truth); --paper: #08080a; --top: #08080a; position: relative; background: #08080a; color: var(--truth); }
@@ -109,18 +113,18 @@
 .is-live .hall__part--words p { opacity: 0; translate: 0 18px; transition: opacity .35s, translate .7s var(--out-e); }
 .is-live .hall__part .is-on { opacity: 1; translate: 0; transition: opacity .5s .2s, translate .9s .2s var(--out-e); }
 .is-live .is-on :is(a, button), .is-live a.is-on, .is-live .is-on > a, .is-live .is-on > .decrypt { pointer-events: auto; }
-.is-live .hall__name { white-space: nowrap; font-size: clamp(2.8rem, 6.2vw, 6.8rem); letter-spacing: -.035em; line-height: 1; text-decoration-thickness: 3px; text-decoration-color: rgba(255, 248, 238, .4); transition: text-decoration-color .3s; }
+.is-live .hall__name { white-space: nowrap; font-size: clamp(2.8rem, 6.2vw, 6.8rem); letter-spacing: -.035em; font-weight: 800; line-height: 1; text-decoration-thickness: 3px; text-decoration-color: rgba(255, 248, 238, .4); transition: text-decoration-color .3s; }
 .is-live .hall__name .decrypt__hi { translate: 0 -41%; } /* clear of the small line above */
 .hall__name .word { display: inline; } /* or the underline would not reach the letters */
 .is-live .hall__name:hover { text-decoration-color: currentColor; }
 .is-live li p { max-width: 34rem; font-size: clamp(1.05rem, 1.35vw, 1.35rem); }
 .is-live .hall__part--wall li { gap: .35rem; }
-.is-live .hall__part--wall .hall__name { font-size: clamp(1.7rem, 2.9vw, 3rem); line-height: 1.1; letter-spacing: -.03em; text-decoration-thickness: 2px; }
+.is-live .hall__part--wall .hall__name { font-size: clamp(2.3rem, 4.8vw, 5.2rem); line-height: 1.02; letter-spacing: -.03em; text-decoration-thickness: 2px; }
 
 /* the names under the pictures lie on the wall itself: one element, turned the way the camera sees the wall. 100 px are a metre */
 .hall__wall { position: absolute; z-index: 1; left: 0; top: 0; transform-origin: 0 0; visibility: hidden; opacity: 0; }
 .hall__wall a { position: absolute; color: var(--truth); text-decoration: none; pointer-events: auto; }
-.hall__wall span { position: absolute; left: 0; top: calc(100% + 11px); font-size: 17px; font-weight: 600; line-height: 1; white-space: nowrap; opacity: .72; transition: opacity .3s; }
+.hall__wall span { position: absolute; left: 0; top: calc(100% + 11px); font-size: 23px; font-weight: 750; line-height: 1; white-space: nowrap; opacity: .8; transition: opacity .3s; }
 .hall__wall .is-on span { opacity: 1; }
 .hall__wall .is-past span { opacity: 0; } /* they would slide under the caption */
 
