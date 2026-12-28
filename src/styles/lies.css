@@ -1,0 +1,110 @@
+/* Two pages in one place. What the agent wrote is black and white; what is true has colour. */
+.lies { position: relative; }
+.lie { --truth: #fff8ee; --said: #dcdcda; --ink: #121212; --type: clamp(3rem, min(6.1vw, 11.4svh), 7.4rem); position: relative; height: 150vh; height: 150svh; }
+.lie__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--said); color: var(--ink); touch-action: pan-y; }
+.lie__side { position: absolute; inset: 0; overflow: hidden; isolation: isolate; }
+.lie__true { --ink: var(--truth); --paper: var(--ground); background: var(--ground); color: var(--truth); clip-path: circle(0 at 50% 50%); }
+.lie__said { --paper: #fff; }
+
+.shot, .shot img, .shot video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.shot { will-change: transform; }
+.shot img, .shot video { object-fit: cover; object-position: 76% 50%; user-select: none; }
+.shot video { opacity: 0; } .shot video.is-on { opacity: 1; }
+
+/* the wall behind the stairs is the brightest one: a little of its own shade under the words */
+#agentreplay .lie__true .shot::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(112, 4, 40, .62), rgba(112, 4, 40, .34) 38%, transparent 58%); }
+
+.lie__words { position: absolute; left: var(--gut); top: clamp(104px, 21svh, 220px); bottom: clamp(24px, 5svh, 56px); width: min(56vw, 62rem); display: flex; flex-direction: column; align-items: flex-start; outline: none; }
+.lie__no { font-weight: 600; }
+.lie__claim { margin-top: .14em; font-size: var(--type); font-weight: 750; line-height: .92; letter-spacing: -.045em; max-width: none; text-wrap: nowrap; }
+.lie__claim span { display: block; }
+.lie__break { display: none; }
+.lie__proof { margin-block: clamp(.9rem, 2.6svh, 1.6rem); max-width: 40rem; font: 500 clamp(.92rem, 1.12vw, 1.12rem)/1.65 var(--mono); white-space: pre-wrap; }
+.lie__proof del { opacity: .75; text-decoration-thickness: 2px; }
+.lie__proof mark { padding: .1em .4em; background: var(--ink); color: var(--paper); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+.lie__why { display: grid; gap: .7rem; max-width: 34rem; margin-top: auto; opacity: 0; translate: 0 20px; transition: opacity .6s .4s, translate 1s .4s var(--out-e); }
+.is-found .lie__why { opacity: 1; translate: 0; }
+.lie__why p { line-height: 1.42; }
+.lie__why .row { gap: 1.5rem; margin-top: .6rem; }
+.lie__btn { display: inline-flex; align-items: center; min-height: 48px; padding: .55rem 1.5rem .45rem; border-radius: 99px; background: var(--ink); color: var(--paper); font-weight: 650; text-decoration: none; transition: scale .3s var(--out-e); }
+.lie__check { position: absolute; z-index: 5; left: var(--gut); bottom: clamp(24px, 5svh, 56px); --paper: #fff; }
+.lie__btn:hover { scale: 1.04; } .lie__btn:active { scale: .97; }
+.lie__link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: .28em; text-decoration-thickness: 1.5px; }
+.lie__link:hover { text-decoration-thickness: 3px; }
+
+/* the lens: only its rim and the light on it, the hole itself is the clip above */
+.lens { position: absolute; z-index: 4; left: -100px; top: -100px; width: 200px; height: 200px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 34% 24%, rgba(255, 255, 255, .26), transparent 34%), radial-gradient(circle at 50% 50%, transparent 62%, rgba(0, 0, 0, .22) 71%);
+  box-shadow: 0 0 0 4px #17171a, 0 0 0 5px #8a8a8d, 0 0 0 7px #2a2a2d, 0 26px 60px rgba(0, 0, 0, .42), inset 0 3px 5px rgba(255, 255, 255, .5), inset 0 -3px 8px rgba(0, 0, 0, .45); }
+
+/* first screen: my photo instead of a still life */
+.lie--first { --type: clamp(3.3rem, min(9.8vw, 18svh), 11.8rem); }
+.lie--first .lie__said { background: radial-gradient(60% 80% at 68% 42%, #d8d8d5, #a9a9a6); }
+.lie--first .lie__true { background: radial-gradient(60% 80% at 68% 42%, #c8213c, #860d22); }
+.lie__face { position: absolute; right: clamp(0px, 4vw, 90px); bottom: -2svh; height: min(95svh, 68vw); width: auto; max-width: none; transform-origin: 50% 100%; user-select: none; will-change: transform; }
+.lie__said .lie__face { filter: grayscale(1) contrast(1.06); }
+/* the ground's own colour runs into the photo from below, so the headline stays readable across the white shirt */
+.lie--first .lie__true::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 44%, #a5152d 74%); mix-blend-mode: multiply; }
+.lie--first .lie__words { z-index: 2; top: auto; bottom: clamp(24px, 5svh, 56px); width: auto; padding-bottom: clamp(12rem, 27svh, 14rem); }
+.lie--first .lie__no { font-size: 1.12em; }
+.lie__intro { position: absolute; z-index: 3; left: var(--gut); bottom: clamp(24px, 5svh, 56px); display: grid; align-content: end; gap: .3rem; max-width: 37rem; --paper: #fff; }
+.lie__intro .row { gap: 1.4rem; margin-top: .8rem; }
+.lie__task { font-weight: 650; }
+.is-found .lie__intro { --ink: var(--truth); --paper: var(--ground); color: var(--truth); }
+
+/* the gallery. Without 3D it is a plain list; with it the lines become the captions of the windows */
+.hall { --truth: #fff8ee; position: relative; background: #08080a; color: var(--truth); }
+.hall canvas { display: none; }
+.hall__pin { display: grid; gap: clamp(2rem, 5svh, 3.4rem); padding: clamp(6rem, 15svh, 10rem) var(--gut); }
+.hall li { display: grid; grid-template-columns: 76px minmax(0, 4fr) minmax(0, 7fr); gap: .2rem 2rem; align-items: center; padding-block: clamp(.8rem, 1.8svh, 1.2rem); border-top: 1px solid rgba(255, 248, 238, .2); }
+.hall__pic { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; }
+.hall__pic--wire { object-position: 82% 50%; } .hall__pic--coins { object-position: 80% 50%; } .hall__pic--key { object-position: 79% 0; } .hall__pic--steps { object-position: 80% 50%; } .hall__pic--face { object-position: 50% 0; }
+.hall li a { justify-self: start; font-size: clamp(1.5rem, 2.5vw, 2.5rem); font-weight: 700; line-height: 1.15; letter-spacing: -.03em; text-underline-offset: .16em; text-decoration-thickness: 2px; }
+
+.hall.is-live { height: 360vh; height: 360svh; }
+.is-live .hall__pin { position: sticky; top: 0; display: block; height: 100vh; height: 100svh; padding: 0; overflow: hidden; }
+.is-live canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.is-live .hall__pin::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(6, 6, 8, .82)); pointer-events: none; }
+.is-live .hall__title { position: absolute; z-index: 2; left: var(--gut); top: clamp(88px, 14svh, 130px); max-width: 60vw; font-size: clamp(1.5rem, 2.3vw, 2.3rem); letter-spacing: -.02em; line-height: 1.1; opacity: 0; transition: opacity .5s; }
+.is-live .hall__title.is-on { opacity: 1; }
+.is-live .hall__list { position: absolute; z-index: 2; left: var(--gut); right: var(--gut); bottom: clamp(24px, 5svh, 56px); }
+.is-live .hall__pic { display: none; }
+.is-live li { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: .3rem; padding: 0; border: 0; visibility: hidden; opacity: 0; translate: 0 18px; transition: opacity .35s, translate .7s var(--out-e), visibility 0s .35s; }
+.is-live li.is-on { visibility: visible; opacity: 1; translate: 0; transition: opacity .5s .2s, translate .9s .2s var(--out-e); }
+.is-live li a { font-size: clamp(2.8rem, 6.2vw, 6.8rem); letter-spacing: -.045em; line-height: 1; text-decoration-thickness: 3px; text-decoration-color: rgba(255, 248, 238, .4); transition: text-decoration-color .3s; }
+.is-live li a:hover { text-decoration-color: currentColor; }
+.is-live li p { max-width: 34rem; font-size: clamp(1.05rem, 1.35vw, 1.35rem); line-height: 1.35; }
+
+.moral { padding-block: clamp(6rem, 16svh, 11rem); font-size: clamp(1.6rem, 3.1vw, 3.2rem); font-weight: 600; line-height: 1.16; letter-spacing: -.025em; max-width: none; text-wrap: balance; }
+.moral a { text-underline-offset: .18em; text-decoration-thickness: 2px; }
+
+/* tall screens: the thing on top, the words below it on plain ground */
+@media (max-aspect-ratio: 4/5) {
+  .lie { --type: clamp(2.5rem, min(11.6vw, 7.4svh), 6rem); height: 150svh; }
+  .shot img { object-position: 50% 0; -webkit-mask: linear-gradient(#000 46%, transparent 60%); mask: linear-gradient(#000 46%, transparent 60%); }
+  .lie--shot .lie__said { background: #c9c9c6; }
+  #agentreplay .lie__true .shot::after { display: none; }
+  .lie__words { right: var(--gut); top: 50svh; width: auto; }
+  .lie__proof { margin-block: .7rem; font-size: clamp(.8rem, 3.4vw, 1.1rem); line-height: 1.5; }
+  .lie__why { gap: .4rem; font-size: clamp(.95rem, 3.8vw, 1.2rem); }
+  .lie__why p { line-height: 1.34; }
+  .lie__why .row { margin-top: .3rem; }
+  .lie--first { --type: clamp(2.7rem, min(13.6vw, 7.6svh), 8rem); }
+  .lie--first .lie__claim { min-height: 2.78em; } /* the truth takes a third line here, and both start at the same height */
+  .lie__break { display: inline; }
+  .lie--first .lie__face { right: 50%; margin-right: min(-26.5svh, -10vw); bottom: 17rem; height: min(100svh - 17rem - 68px, 132vw); -webkit-mask: linear-gradient(#000 60%, transparent 92%); mask: linear-gradient(#000 60%, transparent 92%); }
+  .lie--first .lie__true::after { background: linear-gradient(transparent 40%, #a5152d 62%); }
+  .lie--first .lie__words { padding-bottom: 11.4rem; }
+  .lie__intro { right: var(--gut); font-size: 1rem; }
+}
+@media (max-width: 799px) {
+  .hall:not(.is-live) li { grid-template-columns: 60px minmax(0, 1fr); }
+  .hall__pic { width: 60px; height: 60px; grid-row: span 2; }
+}
+/* short, wide windows */
+@media (min-aspect-ratio: 4/5) and (max-height: 640px) { .lie--shot .lie__words { top: 84px; } .lie__but { display: none; } }
+
+.lie.is-still { height: auto; }
+.is-still .lie__pin { position: relative; }
+.is-still.is-found .lie__true { clip-path: none; }

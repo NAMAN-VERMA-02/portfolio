@@ -1,3 +1,4 @@
+import { people } from './lies.js';
 import { projects } from './projects.js';
 import { profile } from './profile.js';
 
@@ -7,10 +8,11 @@ export const site = 'https://naman-verma-dev.vercel.app';
 const page = (path, title, about, image, more) => ({ path, title, about, image, ...more });
 
 export const pages = [
-  page('/', 'Naman Verma: backend and AI tools, tested until they break', 'Computer science student at KIET (2028). Tools that test AI agents, demos you can try in the browser, and fixes merged into docling, AtomDB and PyCI.', '/images/og.jpg'),
+  page('/', 'Naman Verma: backend and AI tools, tested until they break', `Computer science student at KIET (2028). I build tools that check what AI agents write, with ${people} other developers, and fix bugs in projects like docling, typeshed and toqito.`, '/images/og.jpg'),
   page('/work', 'Work, Naman Verma', `${projects.length} projects, each with a demo, what held when I tested it, and what I haven’t tested yet.`, '/og/work.jpg'),
   page('/about', 'About, Naman Verma', 'Third-year computer science student at KIET, Ghaziabad, looking for a paid software or AI engineering internship.', '/images/og.jpg'),
   page('/codex', 'CodeX 3.0, Naman Verma', 'Three days at CodeX 3.0 in Panipat, building Abhed: it holds an AI agent’s risky action until a person approves it.', '/og/codex.jpg'),
+  page('/film', 'Inside the glass, Naman Verma', 'A short film you scroll: an AI agent works, four things break, and four of my tools catch them.', '/images/og.jpg'),
   page('/contact', 'Contact, Naman Verma', 'An internship, a bug in one of my projects, or a system you’d like somebody to break.', '/og/contact.jpg'),
   ...projects.map((p) => page(`/work/${p.slug}`, `${p.title}, Naman Verma`, p.line, `/og/${p.slug}.jpg`, { project: p })),
 ];

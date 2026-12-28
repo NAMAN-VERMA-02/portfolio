@@ -6,12 +6,11 @@ import { titleOf } from './data/meta.js';
 import { findProject } from './data/projects.js';
 import Cursor from './components/Cursor.jsx';
 import Footer from './components/Footer.jsx';
-import Loader from './components/Loader.jsx';
-import Roller from './components/Roller.jsx';
 import TopBar from './components/TopBar.jsx';
 import AboutPage from './pages/AboutPage.jsx';
 import CodexPage from './pages/CodexPage.jsx';
 import ContactPage from './pages/ContactPage.jsx';
+import FilmPage from './pages/FilmPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import ProjectPage from './pages/ProjectPage.jsx';
 import WorkPage from './pages/WorkPage.jsx';
@@ -22,6 +21,7 @@ const pages = {
   '/codex': CodexPage,
   '/about': AboutPage,
   '/contact': ContactPage,
+  '/film': FilmPage,
 };
 
 function NotFound() {
@@ -53,9 +53,7 @@ export default function App() {
   useEffect(startScroll, []);
   return (
     <RouterProvider>
-      <Loader />
       <Shell />
-      <Roller />
       <Cursor />
     </RouterProvider>
   );
