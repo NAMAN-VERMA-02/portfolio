@@ -17,7 +17,7 @@ An AI agent "wrote" the home page, and five things on it are false. Everything t
 - **Open a project.** Its name and demo move across to the new page, and Back returns you to the same spot.
 - **Type in the contact form.** Every key lands on the glass letter.
 - **Lean on the footer** of any page but the first. The letters give, show their colours and spring back.
-- **Point at my name in the menu.** It turns into Hindi.
+- **Point at a heading.** Headings settle out of Devanagari letters when they arrive, and turn into Hindi under the cursor. The claims do so once they are caught: before that the cursor is the lens. The lines are in `src/data/hindi.js` and `lies.js`.
 
 ## Thirteen projects, thirteen materials
 
@@ -65,7 +65,7 @@ public/portraits/  cut-outs for the About page
 ```bash
 npm install
 npm run dev
-npm test        # no two robots collide; only real fixes count as merged fixes
+npm test        # no two robots collide; only real fixes count as merged fixes; the Hindi font has every letter used
 npm run build
 ```
 

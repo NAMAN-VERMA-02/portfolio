@@ -55,10 +55,10 @@ input, textarea { caret-color: #d96a8f; }
 .ch.is-x { -webkit-text-fill-color: transparent; }
 .ch.is-x::after { content: attr(data-g); position: absolute; left: 50%; bottom: 0; transform: translateX(-50%) scaleX(var(--k, 1)); font-family: 'Anek Deva'; font-size: .86em; -webkit-text-fill-color: currentColor; opacity: .8; }
 
-/* and turning Hindi under the cursor */
+/* and turning Hindi under the cursor. A little below the middle: Hindi has its marks on top */
 .decrypt { position: relative; }
 .decrypt__en { transition: opacity .12s; }
-.decrypt__hi { position: absolute; left: 0; right: 0; top: 50%; width: max-content; max-width: 100%; translate: 0 -50%; font-family: 'Anek Hindi', 'Anek Latin', sans-serif; line-height: 1.08; letter-spacing: 0; text-align: inherit; opacity: 0; filter: blur(5px); pointer-events: none; transition: opacity .22s, filter .35s; }
+.decrypt__hi { position: absolute; white-space: pre-line; left: 0; right: 0; top: 50%; width: max-content; max-width: 100%; translate: 0 -45%; font-family: 'Anek Hindi', 'Anek Latin', sans-serif; line-height: 1.08; letter-spacing: 0; text-align: inherit; opacity: 0; filter: blur(5px); pointer-events: none; transition: opacity .22s, filter .35s; }
 .is-hi > .decrypt__hi { opacity: 1; filter: none; }
 .is-hi > .decrypt__en { opacity: 0; }
 

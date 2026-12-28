@@ -5,15 +5,10 @@ import { hindi } from '../data/hindi.js';
 const POOL = 'कखगघचछजझटडतथदधनपफबभमयरलवशषसह';
 const pick = () => POOL[(Math.random() * POOL.length) | 0];
 
-// Only my name does this. Everything else is a plain heading, so the page stays quiet and quick to read.
-export default function Decrypt({ text, hi, as: Tag = 'span', className = '', delay, run, ...rest }) {
-  if (text === 'Naman Verma') return <Turning text={text} as={Tag} className={className} run={false} {...rest} />;
-  return <Tag className={`decrypt ${className}`} {...rest}><span className="decrypt__en">{text}</span></Tag>;
-}
-
 // Text that decrypts out of Devanagari into English, and into Hindi while the cursor is on it.
-// The English keeps its place the whole time, so nothing on the page moves.
-function Turning({ text, hi = hindi[text], as: Tag = 'span', className = '', delay = 0, run, ...rest }) {
+// The English keeps its place the whole time, so nothing on the page moves. In `text`, \n starts a new line and | is where a
+// line breaks on a phone. hi={null} is for places where the cursor already does something else.
+export default function Decrypt({ text, hi = hindi[text], as: Tag = 'span', className = '', delay = 0, run, ...rest }) {
   const box = useRef(null);
   const en = useRef(null);
   const other = useRef(null);
@@ -71,11 +66,12 @@ function Turning({ text, hi = hindi[text], as: Tag = 'span', className = '', del
   }, [text, run]);
 
   const enter = () => {
-    const el = other.current, frame = en.current.getBoundingClientRect();
+    const el = other.current, frame = en.current.getBoundingClientRect(), wide = Math.max(frame.width, box.current.clientWidth); // clientWidth is 0 unless it is a block
     // shrink the Hindi only if it needs more room than the English has
     let size = 1;
+    el.style.maxWidth = `${wide}px`; // 100% would be the width of the last line only
     el.style.fontSize = '1em';
-    while (size > 0.5 && (el.scrollWidth > frame.width + 2 || el.offsetHeight > frame.height * 1.16)) el.style.fontSize = `${(size -= 0.05)}em`;
+    while (size > 0.5 && (el.scrollWidth > wide + 2 || el.offsetHeight > frame.height * 1.16)) el.style.fontSize = `${(size -= 0.05)}em`;
     const show = () => box.current?.classList.add('is-hi');
     if (reduced) show();
     else play({ then: show });
@@ -85,17 +81,19 @@ function Turning({ text, hi = hindi[text], as: Tag = 'span', className = '', del
     play();
   };
   const swaps = hi && finePointer;
+  const words = (line) => line.split(' ').map((w, i) => (
+    <span key={i}>
+      {i > 0 && ' '}
+      {w[0] === '|' && <br className="lie__break" />}
+      <span className="word">{[...w.replace('|', '')].map((c, k) => <span className="ch" key={k}>{c}</span>)}</span>
+    </span>
+  ));
 
   return (
     <Tag ref={box} className={`decrypt ${className}`} {...rest} onPointerEnter={swaps ? enter : undefined} onPointerLeave={swaps ? leave : undefined}>
-      <span className="sr-only">{text}</span>
+      <span className="sr-only">{text.replace(/\n/g, ' ').replace(/\|/g, '')}</span>
       <span ref={en} className="decrypt__en" aria-hidden="true">
-        {text.split(' ').map((w, i) => (
-          <span key={i}>
-            {i > 0 && ' '}
-            <span className="word">{[...w].map((c, k) => <span className="ch" key={k}>{c}</span>)}</span>
-          </span>
-        ))}
+        {text.includes('\n') ? text.split('\n').map((line) => <span key={line} className="line">{words(line)}</span>) : words(text)}
       </span>
       {swaps && <span ref={other} className="decrypt__hi" lang="hi" aria-hidden="true">{hi}</span>}
     </Tag>

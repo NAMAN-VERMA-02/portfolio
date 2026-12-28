@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '../router.jsx';
+import Decrypt from './Decrypt.jsx';
 import { clamp, damp, finePointer, onFrame, pointer, reduced, scrollTo } from '../lib/motion.js';
 
 const OPEN = 0.4; // how far through the section the page gives the truth away by itself
@@ -13,11 +14,6 @@ const Proof = ({ text }) => (
     {text.split(/(\[[^\]]+\]|\{[^}]+\})/).map((t, i) => (t[0] === '[' ? <del key={i}>{t.slice(1, -1)}</del> : t[0] === '{' ? <mark key={i}>{t.slice(1, -1)}</mark> : t))}
   </p>
 );
-
-const Lines = ({ of }) => of.map((l) => {
-  const [a, b] = l.split('|');
-  return <span key={l}>{a}{b && <br className="lie__break" />}{b} </span>;
-});
 
 // One screen with two pages on top of each other: what the agent wrote, in black and white, and the truth, in colour.
 // The lens is a hole in the first. A click, a tap, the button or simply scrolling on opens the hole to the whole screen.
@@ -95,7 +91,7 @@ export default function Lie({ lie, no, of, found, onFind, face, said, then, trut
           {then}
           <div className="lie__words">
             <p className="lie__no">{lie.asks || `The agent says, ${no} of ${of}`}</p>
-            <h2 className="lie__claim"><Lines of={lie.said} /></h2>
+            <h2 className="lie__claim"><Decrypt text={lie.said.join('\n')} hi={null} /></h2>
             {lie.claim && (compare ? (
               <div className="lie__runs" aria-live="polite"><b>{past ? 'Yesterday’s recording' : 'Today’s run'}</b><Proof text={past ? lie.before : lie.claim} /></div>
             ) : <Proof text={lie.claim} />)}
@@ -105,7 +101,7 @@ export default function Lie({ lie, no, of, found, onFind, face, said, then, trut
           {truth}
           <div ref={told} className="lie__words" tabIndex={-1}>
             <p className="lie__no">{lie.answers || `Caught by ${lie.slug}`}</p>
-            <p className="lie__claim"><Lines of={lie.truth} /></p>
+            <p className="lie__claim"><Decrypt text={lie.truth.join('\n')} hi={lie.hindi} run={!!found} /></p>
             {lie.proof && <Proof text={lie.proof} />}
             {!face && (
               <div className="lie__why">

@@ -20,6 +20,8 @@ export const hindi = {
   'How I got here': 'यहाँ तक का सफ़र',
   'What I work with': 'मेरे औज़ार',
   'Three days at CodeX 3.0': 'कोडेक्स 3.0 में तीन दिन',
+  'Hiring an intern?': 'इंटर्न चाहिए?',
+  'AI agents tell real lies every day, and sound just as sure. I build the tools that catch them.': 'AI एजेंट रोज़ गलत बातें पूरे यकीन से बोलते हैं। मेरे टूल वही गलतियाँ पकड़ते हैं।',
   'Tell me what needs to hold': 'बताइए, क्या टिकना चाहिए',
   wirecheck: 'वायरचेक',
   capproof: 'कैपप्रूफ़',

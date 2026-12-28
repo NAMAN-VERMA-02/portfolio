@@ -5,6 +5,7 @@ import { AFTER, LENGTH, THERE, UNIT, facing, hung, screensTo, spot, walk } from 
 import { useMerged } from '../lib/useMerged.js';
 import { findProject, projects } from '../data/projects.js';
 import { Link } from '../router.jsx';
+import Decrypt from './Decrypt.jsx';
 import PullRequests from './PullRequests.jsx';
 
 const TOOLS = 4, PLATE = 4, WALL = 5; // where each part of the captions begins
@@ -92,6 +93,7 @@ export default function Gallery({ lies, rest, title }) {
     if (live && i && +i !== item && e.target.matches(':focus-visible')) scrollTo(root.current.offsetTop + screensTo(+i) * innerHeight, true);
   };
   const cap = (i) => ({ className: i === item ? 'is-on' : '', 'data-item': i });
+  const turn = (i) => ({ run: live ? i === item : undefined, delay: 150 }); // the letters settle as the caption arrives
   const read = (open) => { lockScroll(open); if (open) dialog.current.showModal(); };
   const repos = new Set(list.map((p) => p.repo)).size;
 
@@ -113,7 +115,7 @@ export default function Gallery({ lies, rest, title }) {
               {lies.slice(1).map((l, i) => (
                 <li key={l.id} {...cap(i)}>
                   <img src={`/still/${l.shot}-true.webp`} className={`hall__pic hall__pic--${l.shot}`} style={{ background: l.ground }} alt="" loading="lazy" />
-                  <Link className="hall__name" to={`/work/${l.slug}`} data-carry={`${l.slug}-title`}>{l.slug}</Link>
+                  <Link className="hall__name" to={`/work/${l.slug}`} data-carry={`${l.slug}-title`}><Decrypt text={l.slug} {...turn(i)} /></Link>
                   <p>{findProject(l.slug).line}</p>
                 </li>
               ))}
@@ -125,7 +127,7 @@ export default function Gallery({ lies, rest, title }) {
             <ol>
               <li {...cap(PLATE)}>
                 <img src="/still/plate.webp" className="hall__pic" alt="" loading="lazy" />
-                <button type="button" className="hall__name" onClick={() => read(true)}>{list.length} pull requests</button>
+                <button type="button" className="hall__name" onClick={() => read(true)}><Decrypt text={`${list.length} pull requests`} hi={`${list.length} पुल रिक्वेस्ट`} {...turn(PLATE)} /></button>
                 <div>
                   <p>One seam of gold for each, in {repos} projects, reviewed and merged by the people who run them. {checked ? 'Counted on GitHub just now.' : 'Counted on GitHub on 28 December 2026.'}</p>
                   <p>A LiteLLM maintainer also credited <a href="https://github.com/BerriAI/litellm/issues/34732#issuecomment-7824202386" target="_blank" rel="noreferrer">my reproduction of a budget bypass</a>, where 30 parallel calls spent three times a session’s cap.</p>
@@ -141,7 +143,7 @@ export default function Gallery({ lies, rest, title }) {
               {rest.map((p, k) => (
                 <li key={p.slug} {...cap(WALL + k)}>
                   <img src={p.image} className="hall__pic" alt="" loading="lazy" />
-                  <Link className="hall__name" to={`/work/${p.slug}`} data-carry={`${p.slug}-title`}>{p.title}</Link>
+                  <Link className="hall__name" to={`/work/${p.slug}`} data-carry={`${p.slug}-title`}><Decrypt text={p.title} {...turn(WALL + k)} /></Link>
                   <p>{p.line} {p.live && <a href={p.live} target="_blank" rel="noreferrer">Open it live</a>}</p>
                 </li>
               ))}
@@ -149,7 +151,7 @@ export default function Gallery({ lies, rest, title }) {
           </div>
 
           <div className="hall__part hall__part--words">
-            <p {...cap(AFTER)}>AI agents tell real lies every day, and sound just as sure. I build the tools that catch them. <Link to="/film">There is a short film about it.</Link></p>
+            <p {...cap(AFTER)}><Decrypt text="AI agents tell real lies every day, and sound just as sure. I build the tools that catch them." {...turn(AFTER)} /> <Link to="/film">There is a short film about it.</Link></p>
           </div>
         </div>
       </section>

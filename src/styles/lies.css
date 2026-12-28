@@ -17,7 +17,7 @@
 .lie__words { position: absolute; left: var(--gut); top: clamp(104px, 21svh, 220px); bottom: clamp(24px, 5svh, 56px); width: min(56vw, 62rem); display: flex; flex-direction: column; align-items: flex-start; outline: none; }
 .lie__no { font-weight: 600; }
 .lie__claim { margin-top: .14em; font-size: var(--type); font-weight: 750; line-height: .92; letter-spacing: -.035em; max-width: none; text-wrap: nowrap; }
-.lie__claim span { display: block; }
+.lie__claim .decrypt, .lie__claim .line { display: block; }
 .lie__break { display: none; }
 .lie__proof { margin-block: clamp(.9rem, 2.6svh, 1.6rem); max-width: 40rem; font: 500 clamp(.92rem, 1.12vw, 1.12rem)/1.65 var(--mono); white-space: pre-wrap; }
 .lie__proof del { opacity: .75; text-decoration-thickness: 2px; }
@@ -83,6 +83,7 @@
 .hall li > div { display: grid; gap: .7rem; }
 .hall li p { line-height: 1.35; text-wrap: balance; }
 .hall__part--words p { max-width: 24ch; font-size: clamp(1.6rem, 3.1vw, 3.2rem); font-weight: 600; line-height: 1.16; letter-spacing: -.025em; text-wrap: balance; }
+.hall__part--words .decrypt { display: block; }
 .hall__part--words a { text-underline-offset: .18em; text-decoration-thickness: 2px; }
 
 .hall.is-live { --last: 190vh; --last: 190svh; height: calc(var(--walk) * 100vh + var(--last)); height: calc(var(--walk) * 100svh + var(--last)); }
@@ -105,8 +106,10 @@
 .is-live li { grid-area: 1 / 1; align-self: start; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: .9rem; padding: 0; border: 0; opacity: 0; translate: 0 18px; transition: opacity .35s, translate .7s var(--out-e); }
 .is-live .hall__part--words p { opacity: 0; translate: 0 18px; transition: opacity .35s, translate .7s var(--out-e); }
 .is-live .hall__part .is-on { opacity: 1; translate: 0; transition: opacity .5s .2s, translate .9s .2s var(--out-e); }
-.is-live .is-on :is(a, button), .is-live a.is-on, .is-live .is-on > a { pointer-events: auto; }
+.is-live .is-on :is(a, button), .is-live a.is-on, .is-live .is-on > a, .is-live .is-on > .decrypt { pointer-events: auto; }
 .is-live .hall__name { font-size: clamp(2.8rem, 6.2vw, 6.8rem); letter-spacing: -.035em; line-height: 1; text-decoration-thickness: 3px; text-decoration-color: rgba(255, 248, 238, .4); transition: text-decoration-color .3s; }
+.is-live .hall__name .decrypt__hi { translate: 0 -41%; } /* clear of the small line above */
+.hall__name .word { display: inline; } /* or the underline would not reach the letters */
 .is-live .hall__name:hover { text-decoration-color: currentColor; }
 .is-live li p { max-width: 34rem; font-size: clamp(1.05rem, 1.35vw, 1.35rem); }
 .is-live .hall__part--wall li { gap: .35rem; }
