@@ -63,7 +63,7 @@ export const lies = [
 export const ask = {
   id: 'hire', name: 'Hiring an intern?', ground: '#a8142c',
   asks: 'The agent says, one last thing:', answers: 'True. Hiring an intern?',
-  said: ['Naman Verma', 'wants an', 'internship.'],
-  truth: ['Naman Verma', 'wants an', 'internship.'],
-  hindi: 'नमन वर्मा को\nइंटर्नशिप\nचाहिए।',
+  said: ['Naman Verma', 'is open for', 'internships.'],
+  truth: ['Naman Verma', 'is open for', 'internships.'],
+  hindi: 'नमन वर्मा\nइंटर्नशिप के लिए\nतैयार है।',
 };
