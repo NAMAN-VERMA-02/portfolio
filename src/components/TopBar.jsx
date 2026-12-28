@@ -10,7 +10,6 @@ import Fiducial from './Fiducial.jsx';
 const links = [
   { to: '/work', label: 'Work' },
   { to: '/about', label: 'About' },
-  { to: '/codex', label: 'CodeX 3.0' },
   { to: '/contact', label: 'Contact' },
 ];
 
@@ -23,14 +22,22 @@ export default function TopBar() {
 
   // Project sections bring their own colours, so the bar takes its ink from whatever is under it.
   useEffect(() => {
-    let was = null;
+    let was = null, last = view.y, turn = view.y, away = false;
     return onFrame(() => {
+      // it steps aside while you read down the page and comes back as soon as you scroll up
+      const y = view.y, down = y > last;
+      if (down === away) turn = last;
+      if (y !== last && Math.abs(y - turn) > (down ? 60 : 12)) away = down && y > 120;
+      last = y;
+      bar.current?.classList.toggle('is-away', away);
       const under = sectionAt(view.y + 34);
-      if (was === under?.el || !bar.current) return;
-      was = under?.el;
-      const tone = under?.tone || '';
+      const tone = under?.tone || '', key = `${under?.name}${tone}`;
+      if (was === key || !bar.current) return;
+      was = key;
       bar.current.dataset.on = tone;
-      bar.current.style.setProperty('--under', tone === 'hero' ? 'transparent' : (under && getComputedStyle(under.el).getPropertyValue('--top')) || 'var(--bg)');
+      // on the black and white pages the menu turns light where something dark passes under it
+      bar.current.classList.toggle('is-inverting', tone === 'light' && !!under?.el.matches('.lie'));
+      bar.current.style.setProperty('--under', tone === 'hero' || under?.el.matches('.lie, .hall') ? 'transparent' : (under && getComputedStyle(under.el).getPropertyValue('--top')) || 'var(--bg)');
     });
   }, [path]);
 
@@ -55,9 +62,9 @@ export default function TopBar() {
       </Link>
       <nav className="bar__nav" aria-label="Main">
         {links.map((l) => (
-          <Link key={l.to} to={l.to} aria-current={path.startsWith(l.to) ? 'page' : undefined}><Decrypt text={l.label} /></Link>
+          <Link key={l.to} to={l.to} aria-current={path.startsWith(l.to) ? 'page' : undefined}>{l.label}</Link>
         ))}
-        <a href={profile.cv} target="_blank" rel="noreferrer"><Decrypt text="Résumé" /></a>
+        <a href={profile.cv} target="_blank" rel="noreferrer">Résumé</a>
       </nav>
       <button
         className="bar__theme"
@@ -68,7 +75,6 @@ export default function TopBar() {
           toggleTheme(r.left + r.width / 2, r.top + r.height / 2);
         }}
       >
-        <span>{light ? 'Light' : 'Dark'}</span>
         <i className={light ? 'is-turned' : ''}><Fiducial /></i>
       </button>
       <button ref={menuBtn} className="bar__menu" type="button" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
@@ -76,9 +82,9 @@ export default function TopBar() {
       </button>
       <div id="menu" className="menu" inert={open ? undefined : ''}>
         {[{ to: '/', label: 'Home' }, ...links].map((l) => (
-          <Link key={l.to} to={l.to} onClick={() => setOpen(false)}><Decrypt text={l.label} run={open} /></Link>
+          <Link key={l.to} to={l.to} onClick={() => setOpen(false)}>{l.label}</Link>
         ))}
-        <a href={profile.cv} target="_blank" rel="noreferrer"><Decrypt text="Résumé" run={open} /></a>
+        <a href={profile.cv} target="_blank" rel="noreferrer">Résumé</a>
       </div>
     </header>
   );

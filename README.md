@@ -1,25 +1,21 @@
 # Naman Verma · Portfolio
 
-![The home page: Naman in a green overshirt, surrounded by bands of colour](public/images/og.jpg)
+![The home page: Naman in a green overshirt on red, with the line "Naman Verma works with 48 others"](public/images/og.jpg)
 
 **Live:** https://naman-verma-dev.vercel.app
 
-The design comes from photoelasticity. Clear plastic looks plain until you load it; between two polarisers, the stress shows up as bands of colour. My projects are about putting software under load, so the site works the same way: it stays neutral until you press on something.
+An AI agent "wrote" the home page, and five things on it are false. Everything the agent says is black and white. Everything true has colour. The visitor gets a lens, looks through the page, and catches it lying, which is what my main project does to code.
 
 ## What to try
 
-- **Press and hold the portrait.** It comes apart into tens of thousands of grains, then comes back as a different photo.
-- **Scroll into the press.** My name stands in glass on a hydraulic press. Scrolling lowers it, and a click slams it.
-- **Go inside the crack.** The press cracks the name, and the page goes in through the gap. An AI agent's four failures happen in front of you: the floor drops away, light floods past the cap, the walls close in, a step goes missing. Press and hold to hit the glass, and the tool built for that failure puts it right. The mouse is a torch, and some notes only show in its light. **Play the film** runs it by itself in under a minute; sound is off until you ask for it.
+- **Look through the page.** The lens shows the true page under the false one. Click, or just keep scrolling, and the truth takes over the screen. On a phone the lens moves by itself, and a tap does the rest.
+- **Look at the still lifes.** A cut cable, a stack of coins past its limit, a key behind a note and a stair with a step missing. No photos and no 3D package: one shader follows the light, sample by sample, and `tools/still` turns the result into pictures and loops.
 - **Mend the plate.** Every pull request merged into somebody else's project is a seam of gold in a broken plate. Scrolling puts it back together, pointing at a seam lights up its fix, and pressing breaks it again.
-- **Find the five lies.** An agent says all tests pass. Move wirecheck's lens over its code.
-- **Look at the walls.** Each line only reads right from the one spot where the camera stops. As in real broken glass, the surface gets smoother the closer you are to where the break began.
-- **Follow the wheel.** The scrollbar is a disc with my name on it. It turns once for every screen you scroll, rests when you stop, and lands after my name in the footer as the full stop. Drag it to scrub, click it to go back up.
+- **Watch the film.** `/film` has the glass press and the walk through the crack, where an agent's four failures happen in front of you.
 - **Open a project.** Its name and demo move across to the new page, and Back returns you to the same spot.
 - **Type in the contact form.** Every key lands on the glass letter.
 - **Lean on the footer.** The letters give, show their colours and spring back.
-- **Hover a heading.** It scrambles and turns into Hindi. The translations live in `src/data/hindi.js`.
-- **Turn the theme switch.** A real polariscope has a dark field and a light field, a quarter turn apart.
+- **Point at my name in the menu.** It turns into Hindi.
 
 ## Thirteen projects, thirteen materials
 
@@ -43,23 +39,23 @@ Every project has a page with a working demo, and the page is made of what the p
 
 ## Pages
 
-`/` · `/work` · `/work/<slug>` · `/about` · `/codex` · `/contact`
+`/` · `/work` · `/work/<slug>` · `/about` · `/codex` · `/contact` · `/film`
 
 ## Stack
 
 React 18, Vite, three.js, Lenis and plain CSS. The contact form is a Vercel function that sends mail through Resend.
 
 ```
-src/gl/          portrait, press, crack, plate and letter scenes, with their shaders and shared palette
+src/gl/          press, crack, plate and letter scenes, with their shaders and shared palette
 src/worlds/      one demo per project (pibt.js is a small robot planner, with a test)
-src/components/  hero, press, wheel, cursor, decrypting text, case study, footer, ...
+src/components/  the claims and their lens, press, cursor, case study, footer, ...
 src/data/        all content: projects, pull requests, photos, profile, replay data for two demos
 src/lib/         one animation loop, section positions, loading order, theme, hashing
 src/styles/      case.css holds the thirteen materials, worlds.css the home page sections
 src/router.jsx   pages, and what travels between them
-tools/           renders public/film: the press and the whole crack film as pictures, for browsers without 3D
+tools/           film.mjs renders public/film, for browsers without 3D; still/ is the path tracer behind public/still
 public/3d/       meshes modelled in Blender, gzipped; each vertex stores how thin or how shaded it is
-public/portraits/  cut-outs, each with a map of depth and distance from the outline
+public/portraits/  cut-outs for the About page
 ```
 
 ## Run it
@@ -73,13 +69,15 @@ npm run build
 
 ## Change things
 
-- **Add a project:** add an object to `src/data/projects.js`. It gets a row and its own page. Set `world: true` and add a demo in `src/worlds/` to give it a section on the home page; a project without a section lists its demo in `src/pages/ProjectPage.jsx`. Its material goes in `src/styles/case.css`.
+- **Add a project:** add an object to `src/data/projects.js`. It gets a row and its own page. Its demo goes in `src/worlds/`. Its material goes in `src/styles/case.css`.
+- **The five claims:** `src/data/lies.js`. Keep the false ones harmless: none may claim a job, a grade or a result.
+- **The still lifes:** `node tools/still/serve.mjs <folder>`, open `http://localhost:5199/?scene=0&true=1&w=1920&h=1200&n=200&name=wire-true`, then `python tools/still/finish.py <folder>`. For the gallery, also render each scene with `&mask=1&w=1024&h=640&n=8&name=m-wire-true`. The scenes are in `tools/still/scene.glsl`.
 - **Merged pull requests:** the list updates itself from GitHub's search API. If GitHub doesn't answer, the checked list in `src/data/openSource.js` stays. Pull requests to friends' repositories, or that only list one of my projects somewhere, are left out.
 - **Titles and link previews:** `src/data/meta.js`. The build writes one HTML file per page, so a shared project link shows that project. The preview pictures in `public/og/` are 1200 × 630 screenshots of the pages, so retake one when its page changes.
 - **Contact form:** set `RESEND_API_KEY` (and optionally `CONTACT_TO`) in Vercel. Without a key, the form tells the visitor to email me instead.
 
 ## Accessibility
 
-With reduced motion turned on, the particles, smooth scrolling and scrambled text are off, the hero becomes a normal page and the case studies stand still. Without WebGL, the still photo stays. The demos work from the keyboard.
+The home page needs no 3D. Every claim has a button, so the lens is never the only way to the truth, and a screen reader hears one page at a time, never both. With reduced motion turned on, nothing moves by itself and the button swaps the two pages at once. The demos work from the keyboard.
 
 Type: Anek by Ek Type and Tiro Devanagari by Tiro Typeworks, both under the SIL Open Font License.

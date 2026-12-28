@@ -7,7 +7,7 @@ export default function ContactCta() {
   return (
     <section className="cta wrap" data-section="Contact">
       <div className="cta__text">
-        <h2><Decrypt text="Have something that needs to hold?" /></h2>
+        <h2><Decrypt text="Hiring an intern?" /></h2>
         <p>I’m looking for a paid internship in software or AI engineering. Email is the fastest way to reach me.</p>
         <div className="row">
           <a className="btn" href={`mailto:${profile.email}`}>Email me</a>

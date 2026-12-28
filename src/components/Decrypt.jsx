@@ -5,9 +5,15 @@ import { hindi } from '../data/hindi.js';
 const POOL = 'कखगघचछजझटडतथदधनपफबभमयरलवशषसह';
 const pick = () => POOL[(Math.random() * POOL.length) | 0];
 
+// Only my name does this. Everything else is a plain heading, so the page stays quiet and quick to read.
+export default function Decrypt({ text, hi, as: Tag = 'span', className = '', delay, run, ...rest }) {
+  if (text === 'Naman Verma') return <Turning text={text} as={Tag} className={className} run={false} {...rest} />;
+  return <Tag className={`decrypt ${className}`} {...rest}><span className="decrypt__en">{text}</span></Tag>;
+}
+
 // Text that decrypts out of Devanagari into English, and into Hindi while the cursor is on it.
 // The English keeps its place the whole time, so nothing on the page moves.
-export default function Decrypt({ text, hi = hindi[text], as: Tag = 'span', className = '', delay = 0, run, ...rest }) {
+function Turning({ text, hi = hindi[text], as: Tag = 'span', className = '', delay = 0, run, ...rest }) {
   const box = useRef(null);
   const en = useRef(null);
   const other = useRef(null);

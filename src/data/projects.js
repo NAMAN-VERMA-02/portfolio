@@ -1,11 +1,11 @@
-// Order here is the order on the site. `world` gives the project its own section on the home page;
+// Order here is the order on the site. The five claims on the home page are in lies.js;
 // `ink`, `paper` and `accent` colour its case study. Every number comes from the project's own README or results;
 // `figures` repeats the ones from `held` that are worth reading from across the room. No `repo` means the code is private.
 const gh = (r) => `https://github.com/NAMAN-VERMA-02/${r}`;
 
 export const projects = [
   {
-    slug: 'wirecheck', title: 'wirecheck', world: true, kind: 'Developer tool', date: 'Dec 2026',
+    slug: 'wirecheck', title: 'wirecheck', kind: 'Developer tool', date: 'Dec 2026',
     line: 'Catches AI coding agents breaking your repo’s unwritten rules.',
     intro: 'Agents write code that looks finished: it calls a method that doesn’t exist, or adds a module nothing imports. wirecheck learns how your repository really fits together and checks every agent change against it. It runs offline, with no model in the loop.',
     tech: ['Python', 'Claude Code hooks', 'MCP', 'GitHub Action', 'SARIF'],
@@ -21,7 +21,7 @@ export const projects = [
     held: [
       'On 448 real pull requests by Copilot, Claude Code, Codex, Devin and Cursor, it raised 21 errors. I checked each one in the source and all 21 are real.',
       'On 240 held-out human commits from projects like Django and FastAPI, 2 drew a false alarm (0.8%).',
-      'Five other developers have sent it pull requests, and all seven are merged.',
+      '48 other developers have had code merged into it, 128 pull requests by 28 December 2026.',
     ],
     open: [
       '21 of 21 is a tuned result. On the first pass over the same pull requests, 31 of its 52 errors were false alarms.',
@@ -30,7 +30,7 @@ export const projects = [
     ],
   },
   {
-    slug: 'capproof', title: 'capproof', world: true, kind: 'Fault injection', date: 'Nov 2026',
+    slug: 'capproof', title: 'capproof', kind: 'Fault injection', date: 'Nov 2026',
     line: 'Does your LLM spending cap hold when 30 calls land at once?',
     intro: 'capproof sends traffic through an LLM gateway while breaking things on purpose, then checks the result against a fake provider that keeps its own bill. It trusts nothing the gateway says about itself.',
     tech: ['Go', 'SQLite', 'Docker', 'GitHub Actions'],
@@ -46,7 +46,7 @@ export const projects = [
     open: ['Not yet run against a real provider’s billing.', 'The safety costs about 53 ms at p99 at 1,000 calls a second on a laptop, over my 10 ms target.'],
   },
   {
-    slug: 'mcpfuzz', title: 'mcpfuzz', world: true, kind: 'Security scanner', date: 'Nov 2026',
+    slug: 'mcpfuzz', title: 'mcpfuzz', kind: 'Security scanner', date: 'Nov 2026',
     line: 'Attacks an MCP server’s tools, and reports only what it can prove.',
     intro: 'MCP servers give AI models tools that touch files and run commands. mcpfuzz checks whether a server follows the protocol, and whether its tools can be turned against the machine they run on.',
     tech: ['Go', 'Docker', 'MCP', 'JSON-RPC'],
@@ -62,7 +62,7 @@ export const projects = [
     open: ['Passive scans of 5 reference servers confirmed no server bug. The first run’s findings were the scanner’s own mistakes, since fixed.', 'No active scan of somebody else’s server yet.'],
   },
   {
-    slug: 'agentreplay', title: 'agentreplay', world: true, kind: 'Regression testing', date: 'Nov 2026',
+    slug: 'agentreplay', title: 'agentreplay', kind: 'Regression testing', date: 'Nov 2026',
     line: 'Records an AI agent once, replays it offline, and tells you what changed.',
     intro: 'Change an agent’s prompt or model and it can quietly skip a step. agentreplay records what the agent did, then tests the new version against the recorded tools, so nothing real gets touched.',
     tech: ['Go', 'MCP', 'YAML policy', 'GitHub Actions'],
@@ -75,11 +75,11 @@ export const projects = [
     ],
     figures: [['10 of 10', 'planted regressions caught'], ['0 of 5', 'harmless changes flagged']],
     held: ['Catches all 10 regressions I planted in a demo agent, and stays quiet on 5 harmless changes. CI repeats the run on every push.'],
-    open: ['Not yet tried on real providers or real agents.', 'No release yet.'],
+    open: ['Not yet tried on real providers or real agents.'],
   },
   {
-    slug: 'tokentax', title: 'tokentax', world: true, kind: 'Measurement study', date: 'Nov 2026',
-    line: 'The same sentence costs up to 12.9 times more tokens in Odia than in English.',
+    slug: 'tokentax', title: 'tokentax', kind: 'Measurement study', date: 'Nov 2026',
+    line: 'Across 1,012 sentences, Odia needs up to 12.9 times the tokens of English.',
     intro: 'Language models read, bill and remember in tokens. tokentax measures how many more of them an Indian language needs for the same meaning, across 15 languages and 10 real tokenizers.',
     tech: ['Python', 'tiktoken', 'Hugging Face tokenizers', 'FLORES-200'],
     repo: gh('tokentax'), image: '/images/tokentax.webp', live: 'https://naman-verma-02.github.io/tokentax/', paper: '#0e1130', ink: '#f1ebdf', accent: '#f2b552', tone: 'dark',
@@ -94,7 +94,7 @@ export const projects = [
     open: ['It counts tokens only. It doesn’t measure real API bills.'],
   },
   {
-    slug: 'snapfind', title: 'snapfind', world: true, kind: 'Offline search', date: 'Dec 2026',
+    slug: 'snapfind', title: 'snapfind', kind: 'Offline search', date: 'Dec 2026',
     line: 'Finds the screenshot you took weeks ago, with the Wi-Fi off.',
     intro: 'snapfind reads the text in every screenshot on your machine and lets you search by the words you remember, or by what you meant.',
     tech: ['Python', 'RapidOCR', 'SQLite FTS5', 'MiniLM embeddings'],
@@ -110,7 +110,7 @@ export const projects = [
     open: ['The default mix scores 89, below meaning search alone.', 'The test screenshots are synthetic, and I wrote the queries.'],
   },
   {
-    slug: 'swarmgrid', title: 'swarmgrid', world: true, kind: 'Simulation', date: 'Dec 2026',
+    slug: 'swarmgrid', title: 'swarmgrid', kind: 'Simulation', date: 'Dec 2026',
     line: 'Five hundred warehouse robots, one floor, no collisions.',
     intro: 'Robots fetch shelves and carry them to picking stations. The moment one finishes, it gets a new order, so the planner never finishes solving the problem. It keeps the floor moving.',
     tech: ['TypeScript', 'Three.js', 'PIBT', 'Conflict-based search'],
@@ -126,7 +126,7 @@ export const projects = [
     open: ['It is a simulation. No real robot has run it.'],
   },
   {
-    slug: 'just-a-page', title: 'Just a page', world: true, kind: 'Scroll story', date: 'Dec 2026',
+    slug: 'just-a-page', title: 'Just a page', kind: 'Scroll story', date: 'Dec 2026',
     line: 'A white page whose full stop is a hole. Scroll, and you fall in.',
     intro: 'The page says “Just a page.” and nothing else. Its full stop is a hole into a deep stepwell, and scrolling drops you down it. The story is painted across the walls and stairs, and each line only reads right from the one spot where you stop.',
     tech: ['WebGL2', 'GLSL', 'JavaScript', 'HTML'],

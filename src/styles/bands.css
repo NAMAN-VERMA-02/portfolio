@@ -28,3 +28,7 @@
   .band > img { right: var(--gut); left: var(--gut); top: 96px; width: calc(100% - 2 * var(--gut)); translate: none; }
 }
 .bands.is-still .band, .bands.is-still .band * { transition: none; }
+
+/* its name sits on a yellow label, which has to be as tall as the letters and not only as the slab */
+.bands .band.world--snapfind .band__name { background: none; padding: 0; }
+.band.world--snapfind .decrypt__en { padding: .12em .13em .06em; background: #f4d444; }

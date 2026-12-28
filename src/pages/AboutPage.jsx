@@ -1,4 +1,5 @@
 import { profile, skills } from '../data/profile.js';
+import { Link } from '../router.jsx';
 import Decrypt from '../components/Decrypt.jsx';
 import Filmstrip from '../components/Filmstrip.jsx';
 import Journey from '../components/Journey.jsx';
@@ -35,7 +36,7 @@ export default function AboutPage() {
         <h2><Decrypt text="What I work with" /></h2>
         <dl>{skills.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v.split(', ').map((s, i) => <span key={s} style={{ '--i': i }}>{s}</span>)}</dd></div>)}</dl>
       </section>
-      <section className="photos" data-section="Photos"><h2 className="wrap"><Decrypt text="Away from the keyboard" /></h2><Filmstrip /></section>
+      <section className="photos" data-section="Photos"><h2 className="wrap"><Decrypt text="Away from the keyboard" /></h2><Filmstrip /><p className="wrap"><Link to="/codex" className="link">Three days at the CodeX 3.0 hackathon</Link></p></section>
       <ContactCta />
     </>
   );

@@ -10,7 +10,7 @@
 .oss h2 { font-size: clamp(2.1rem, 3.5vw, 4.4rem); letter-spacing: -.034em; }
 .oss__text > p { color: var(--mut); line-height: 1.4; }
 .oss__rows { font-size: clamp(.98rem, 1.06vw, 1.22rem); }
-.oss__rows a { position: relative; display: grid; grid-template-columns: 5.4rem minmax(0, 1fr) auto; gap: 1rem; align-items: baseline; padding: clamp(.26rem, .72vh, .55rem) 0 clamp(.16rem, .55vh, .42rem); text-decoration: none; line-height: 1.3; }
+.oss__rows a { position: relative; display: grid; grid-template-columns: 9.6rem minmax(0, 1fr) auto; gap: 1rem; align-items: baseline; padding: clamp(.26rem, .72vh, .55rem) 0 clamp(.16rem, .55vh, .42rem); text-decoration: none; line-height: 1.3; }
 .oss__rows b { font-weight: 700; }
 .oss__rows span:not(.sr-only) { grid-column: 2; }
 .oss__rows time { grid-column: 3; color: var(--mut); white-space: nowrap; font-variant-numeric: tabular-nums; }

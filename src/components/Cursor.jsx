@@ -16,6 +16,7 @@ export default function Cursor() {
       const el = target?.closest?.('[data-cursor], a, button, input, textarea, label, [role="slider"]');
       if (!el) set({ mode: '', label: '' });
       else if (el.matches('input:not([type=range]), textarea')) set({ mode: 'text', label: '' });
+      else if (el.dataset.cursor === 'lens') set({ mode: 'gone', label: '' }); // the lens is the cursor there
       else if (el.dataset.cursor === 'none') set({ mode: '', label: '' });
       else set({ mode: el.dataset.cursor ? 'label' : 'link', label: el.dataset.cursor || '' });
     };

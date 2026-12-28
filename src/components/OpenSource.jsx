@@ -10,6 +10,7 @@ import '../styles/oss.css';
 
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen'];
+const FIRST = 8; // rows shown before the visitor asks for the rest
 const FRAMES = 36; // pictures of the plate coming together, for browsers without 3D: tools/film.mjs
 // at p, the way through the section: how far apart the pieces are, and how far the gold has run in seam i of n
 const gapAt = (p) => 1 - ramp(p, 0.02, 0.32);
@@ -27,9 +28,13 @@ export default function OpenSource() {
   const [live, setLive] = useState(false);
   const [near, setNear] = useState(false);
   const [hot, setHot] = useState(-1);
+  const [all, setAll] = useState(false);
   const light = useLight();
   // grouped by project, newest first; a row and its seam share the same place in this order
   const repos = [...new Set(list.map((p) => p.repo))], fixes = repos.flatMap((r) => list.filter((p) => p.repo === r).map((p, i) => ({ ...p, first: i === 0 })));
+  // the newest from every project first, so the short list shows the spread
+  const heads = fixes.flatMap((p, i) => (p.first ? [i] : []));
+  const brief = new Set([...new Set([...heads, ...fixes.keys()])].slice(0, Math.max(FIRST, heads.length)));
   const now = useRef({});
   now.current = { n: fixes.length, light };
   const point = (i) => { state.current.hot = i; setHot(i); };
@@ -117,17 +122,18 @@ export default function OpenSource() {
           <canvas ref={canvas} aria-hidden="true" />
         </div>
         <div className="oss__text">
-          <h2><Decrypt text={`${words[list.length] || list.length} fixes merged into other people’s projects`} hi={fixesInHindi(list.length)} /></h2>
+          <h2><Decrypt text={`${words[list.length] || list.length} pull requests merged into other people’s projects`} hi={fixesInHindi(list.length)} /></h2>
           <p>Each seam of gold is one pull request, reviewed and merged by that project’s own maintainers. Friends’ and teammates’ repositories don’t count.</p>
           <ol ref={rows} className="oss__rows">
             {fixes.map((p, i) => (
-              <li key={`${p.repo}${p.n}`} className={hot === i ? 'is-hot' : ''}>
+              <li key={`${p.repo}${p.n}`} className={hot === i ? 'is-hot' : ''} hidden={!all && !brief.has(i)}>
                 <a href={`https://github.com/${p.repo}/pull/${p.n}`} target="_blank" rel="noreferrer" onPointerEnter={() => point(i)} onPointerLeave={() => point(-1)} onFocus={() => point(i)} onBlur={() => point(-1)}>
                   <b className={p.first ? '' : 'sr-only'}>{p.repo.split('/')[1]}</b><span>{p.title}</span><time dateTime={p.on}>{day.format(new Date(p.on))}</time>
                 </a>
               </li>
             ))}
           </ol>
+          {!all && fixes.length > brief.size && <p><button type="button" className="btn btn--line" onClick={() => setAll(true)}>Show all {fixes.length}</button></p>}
           <p className="oss__note">
             A LiteLLM maintainer also credited <a href="https://github.com/BerriAI/litellm/issues/34732#issuecomment-7824202386" target="_blank" rel="noreferrer">my reproduction of a budget bypass</a>, where 30 parallel calls spent three times a session’s cap.
           </p>

@@ -12,7 +12,7 @@ function measure() {
       y = top(el.parentElement);
       for (let s = el.previousElementSibling; s; s = s.previousElementSibling) y += s.offsetHeight;
     } else y = top(el);
-    return { el, name: el.dataset.section, tone: el.dataset.tone || '', top: y, bottom: y + el.offsetHeight };
+    return { el, name: el.dataset.section, get tone() { return el.dataset.tone || ''; }, top: y, bottom: y + el.offsetHeight };
   });
 }
 export const scrollMax = () => max;
