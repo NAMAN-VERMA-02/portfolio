@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { finePointer, reduced } from '../lib/motion.js';
+import { finePointer, pointer, reduced } from '../lib/motion.js';
 import { hindi } from '../data/hindi.js';
 
 const POOL = 'कखगघचछजझटडतथदधनपफबभमयरलवशषसह';
@@ -13,6 +13,7 @@ export default function Decrypt({ text, hi = hindi[text], as: Tag = 'span', clas
   const en = useRef(null);
   const other = useRef(null);
   const job = useRef(0);
+  const still = useRef(false); // it appeared under a cursor that was already there: English first, until the cursor has left once
 
   // out: scramble and stay scrambled until `then`; otherwise settle on the English, left to right
   const play = ({ wait = 0, then } = {}) => {
@@ -49,6 +50,8 @@ export default function Decrypt({ text, hi = hindi[text], as: Tag = 'span', clas
       en.current?.querySelectorAll('.is-x').forEach((c) => c.classList.remove('is-x'));
     };
     if (run === true) {
+      const r = box.current.getBoundingClientRect();
+      still.current = pointer.seen && pointer.x >= r.left && pointer.x <= r.right && pointer.y >= r.top && pointer.y <= r.bottom;
       play({ wait: delay });
       return stop;
     }
@@ -65,7 +68,9 @@ export default function Decrypt({ text, hi = hindi[text], as: Tag = 'span', clas
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, run]);
 
-  const enter = () => {
+  const enter = (e) => {
+    if (e.clientX === pointer.x && e.clientY === pointer.y) still.current = true; // the page moved, not the cursor
+    if (still.current) return;
     const el = other.current, frame = en.current.getBoundingClientRect(), wide = Math.max(frame.width, box.current.clientWidth); // clientWidth is 0 unless it is a block
     // shrink the Hindi only if it needs more room than the English has
     let size = 1;
@@ -77,6 +82,7 @@ export default function Decrypt({ text, hi = hindi[text], as: Tag = 'span', clas
     else play({ then: show });
   };
   const leave = () => {
+    if (still.current) { still.current = false; return; }
     box.current.classList.remove('is-hi');
     play();
   };
